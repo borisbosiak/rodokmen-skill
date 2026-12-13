@@ -1,0 +1,32 @@
+{
+  "_doc": "Columns of the exhaustion ledger. kind: keyword (regex over log/theory rows that mention the person), tree (tree-wide pass, shown as ✓ when its regex matches anywhere for the person, else ·), manual (only helper cells.txt fill it). Add a column whenever a recipe step is added.",
+  "v1": [
+    {"id": "R1",  "kind": "keyword", "rx": "úmrt|umrt|death|pohreb|pohřeb|†|zomrel|zemřel|defunct"},
+    {"id": "R2",  "kind": "keyword", "rx": "krst|křest|křt|bapt|pokrst"},
+    {"id": "R3",  "kind": "keyword", "rx": "sobáš|sňat|marri|copul|ženích"},
+    {"id": "R4",  "kind": "keyword", "rx": "fara nevest|bride.s parish|iná fara|other parish|town parish|vdov|widow|remarr"},
+    {"id": "R5",  "kind": "keyword", "rx": "súrod|sourozen|sibling|deti |děti|children"},
+    {"id": "R6",  "kind": "keyword", "rx": "krstn|kmotr|godparent|svedk|svědk|witness|sponsor"},
+    {"id": "R7",  "kind": "keyword", "rx": "alias|vulgo|prezývk|přezdív|ǁ"},
+    {"id": "R8",  "kind": "keyword", "rx": "čp\\.|dom č|dům|house|domácn"},
+    {"id": "R9",  "kind": "keyword", "rx": "1869|1828|1720|1715|urbár|tabel|súpis|1930|1940|census|sčítan|conscript"},
+    {"id": "R10", "kind": "keyword", "rx": "okraj|margin|krížik|cross"},
+    {"id": "R11", "kind": "keyword", "rx": "vek |věk|aged|age |rokov|let\\b"},
+    {"id": "R12", "kind": "tree",    "rx": "."},
+    {"id": "R13", "kind": "keyword", "rx": "po snímk|page by page|stránk|page read|prečítan|read in full"},
+    {"id": "R14", "kind": "keyword", "rx": "katalóg|katalog|catalog|filial|visitat|schemat"},
+    {"id": "R17", "kind": "keyword", "rx": "tvar|variant|forms|písan|written as|spelling"},
+    {"id": "R18", "kind": "keyword", "rx": "cholera|epidem|variol|accident|utop|drown|frozen|zamrz"},
+    {"id": "R19", "kind": "tree",    "rx": "urbár|tabel|1769|1770|1771"},
+    {"id": "R20", "kind": "keyword", "rx": "2\\. manžel|druhá|second wife|two wives|vdovec|viduus|widower"},
+    {"id": "R21", "kind": "keyword", "rx": "generis|gener |socer|privign|vitric"},
+    {"id": "R22", "kind": "keyword", "rx": "status animarum|soul list|conscriptio animarum"},
+    {"id": "R23", "kind": "keyword", "rx": "birmov|confirm"}
+  ],
+  "v2": [
+    {"id": "R25", "kind": "manual"}, {"id": "R26", "kind": "manual"}, {"id": "R29", "kind": "manual"},
+    {"id": "R30", "kind": "manual"}, {"id": "R31", "kind": "manual"}, {"id": "R33", "kind": "manual"},
+    {"id": "R34", "kind": "manual"}, {"id": "R35", "kind": "manual"}, {"id": "R37", "kind": "manual"},
+    {"id": "R38", "kind": "manual"}
+  ]
+}

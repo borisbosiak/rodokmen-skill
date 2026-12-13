@@ -1,0 +1,67 @@
+# Sources: Slovakia and the former Kingdom of Hungary
+
+This complements upstream `portaly.md` (Czech archives, Matricula, ANNO, Kramerius). Access rules come from
+`access-policy.md`.
+
+## 1. Jurisdiction model (pre-1918 Upper Hungary)
+
+- **Village → parish (mother parish *mater* or filial *filia*) → diocese → county (vármegye / stolica).** Filials
+  moved between parishes. New parishes were founded mostly after about 1780. Check which parish served the
+  village **in the event year**, using schematisms and visitations (R14). Use the mother parish before the
+  parish's own books (R34).
+- **Confessions:**
+  - Roman Catholic, Greek Catholic, Lutheran (Evangelical A.V.), Reformed and Jewish books are separate.
+  - Before toleration (1781) non-Catholic events can sit in Catholic books.
+  - Search other confessions for mobile families (R38b).
+- **State duplicates** from 1827 (R35). Civil registration from **1 Oct 1895**.
+- **Language of registers:** Latin until about the 1840s, then partly Hungarian. Indexes use **Hungarian
+  orthography and Hungarian place names**, even for Slovak villages. See `names-dates-hu.md`.
+- **Retention:**
+  - births older than 100 years, marriages older than 75 and deaths older than 30 are in the state archive;
+  - younger ones are at the registry office (*matričný úrad*), for direct descendants with proof.
+
+## 2. Registers
+
+| Source | What | Access | Gotchas |
+|---|---|---|---|
+| **FamilySearch** "Slovakia, Church and Synagogue Books 1592–1935" | Images of most Slovak parish books. Partial index. | Catalogue → parish (search the village under its Slovak and Hungarian names) → film (DGS) → viewer; waypoints API | Filmed years often end about 1895. Volume titles are mislabeled. Films hold several books. Some films are restricted. The index skips years and record types. |
+| FamilySearch Hungary collections | Church and civil records (civil from 1895) | Same | Hungarian place names |
+| FamilySearch **1869 census** (Hungary, some counties) | Households with age and birthplace | Same | Online only for some counties. Ages run high. |
+| Slovak state archives (ŠA …, workplaces) | Originals, duplicates, younger books, notarial and land records | Written request (`archive-requests.md`) | Group requests by workplace |
+
+## 3. Censuses, tax and estate records
+
+| Source | What | Access | Gotchas |
+|---|---|---|---|
+| **Slovakiana** censuses 1930 / 1939 / 1940 | Household sheets by municipality, street and house number (not by name) | API chain: `wcm.slovakiana.sk/culturalobject/<id>` → `digitalObjects[0].id` → `wcm.slovakiana.sk/digitalobject/<doid>` → `content[].images[].fileId`; IIIF image `content.slovakiana.sk/imageserver-proxy/public/doid=<doid>_fileid=<fileId>/full/1600,/0/default.jpg` (3000 px for dates) | **Each sheet has 2 sides.** Side 2 holds continuations and temporarily absent people. 1940 sheets are partly blacked out. Retry on dropped connections. Download a village, build montages of about 20 sheets, and give 4–6 helpers one batch each. **Tool todo:** `slovakiana.py obec/harky/snimek`. |
+| **MNL AdatbázisokOnline** | 1828 conscription (N 26, with an AI transcript and image); 1715/1720 tax conscriptions (heads only); WWI casualty index | Web database | 429 after a batch. AI transcripts are leads. Mining-chamber villages are absent from tax lists. The 1715/1720 database has gone offline at times; then use the FS microfilm by bisecting. |
+| **Hungaricana** | *Urbaria et conscriptiones* (1550s–1770s); Maria Theresa urbarial tables 1769–71 (heads, holding size); maps (military surveys, cadastral); library full text (gazetteers, schematisms, circulars, newspapers) | Browser | Search Hungarian place-name forms. Full text often gives 0 hits for Slovak forms. |
+| Josephinian census 1784–87 | Houses and heads | Mostly archive | R27 |
+| Parish soul lists, confirmation books, banns books | Households between censuses, children 7–14, both parishes of a marriage | FS films / archive | R22, R23, R36 |
+
+## 4. Deaths, graves, military, emigration
+
+| Source | Use |
+|---|---|
+| Grave portals: **cintoriny.sk** (towns; plot details), **virtualnycintorin.sk** (wider village coverage), pohrebiska.sk, cemetery.sk, Find a Grave, BillionGraves | 20th-century death years → R1. A shared grave shows family composition. |
+| **VHÚ WWI fallen** (vhu.dynamit.sk); **Verlustlisten 1914–19** via Kramerius and ANNO; MNL WWI index | Soldiers with birth village and year. OCR is incomplete, so search name variants. |
+| Military personnel files (Grundbuchblätter) | Archive: VHA Bratislava / Kriegsarchiv Wien |
+| **Ellis Island** (Steve Morse one-step), **Library and Archives Canada**, FS US censuses and WWI draft cards | Emigrant siblings (R16). A draft card can name the mother and home county. |
+| Slovak-American newspapers (via FS full text) | Leads |
+
+## 5. Books, maps, pictures
+
+| Source | Use |
+|---|---|
+| **DIKDA** (Slovak National Library full text) | Page numbers of surname mentions in village monographs. The texts are reading-room only, so make a "buy/borrow these books" list. |
+| Kramerius (CZ/SK) | Newspapers and books. The Slovak instance is sometimes unreachable. |
+| Arcanum ADT | Free snippets only; 403 to automation. Civil announcements in local press are leads. |
+| Mapire, Hungaricana maps, Wikimedia Commons, Fortepan, Europeana | Maps and photos for the web. On a private site a licence isn't required, but **always add a source line**. |
+| Public trees (FS Family Tree, Geni, MyHeritage) | `mh`; use only profiles that cite a source, then check that source |
+
+## 6. Query packs
+
+- **Slovak:** matrika, krst / narodení, sobáš, úmrtie / pohreb, sčítanie, súpis, urbár, farský úrad, štátny archív.
+- **Hungarian:** anyakönyv, keresztelési, házassági, halotti, népszámlálás, összeírás, úrbéri tabella, plébánia,
+  levéltár.
+- **Latin:** baptizatorum, copulatorum, defunctorum, conscriptio, status animarum, liber promulgationum.

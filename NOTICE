@@ -1,0 +1,10 @@
+rodokmen v2 is a fork of rodokmen-skill
+  Copyright (c) 2026 Jindřich Šaršon – MIT License (see LICENSE).
+
+Parts of the v2 method text adapt ideas from genealogy-research
+  https://github.com/sliday/genealogy-research
+  Copyright (c) 2026 Stas Kulesh – MIT License:
+  independence groups, three-layer citations, false-empty search checks, coverage tiers,
+  the visual reading protocol, birth-window arithmetic, and the montage / download-check tool ideas.
+
+v2 additions are released under the same MIT License.
