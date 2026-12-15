@@ -162,6 +162,15 @@ Use the stalled-line playbook in `reference/recipe.md` §stalled:
 
 Never fill a gap with a guessed parent.
 
+### 3.6 Family book for print
+
+When the user wants a printed book for relatives (a gift, a reunion), use `tools/kniha.py`. It turns all
+ancestors of one person into an A4 PDF for ring binding, with real page numbers, a map, stories, record crops
+and biographies. Biographies are written by helpers under the honesty rules in `reference/kniha.md`: the
+certainty goes into the sentence, and nothing is added that isn't in `osoby.py`. The PDFs contain living
+relatives, so keep them out of git and never publish them. In Claude Code on macOS, run the PDF step outside
+the sandbox. See `reference/kniha.md`.
+
 ## 4. Feedback to the skill maintainer
 
 Keep upstream's mechanism: generic lessons go to `poznamky_pro_skill.md` with no family data, and the user sends
@@ -182,5 +191,6 @@ them. For v2, label each note `upstream:` (worth a PR to sarsonj) or `v2:` (fork
 | `reference/names-dates-hu.md` | Hungarian orthography, Latin/HU/SK/DE name equivalents, alias/vulgo/house names, month names, status terms |
 | `reference/search-validation.md` | False-empty checks, coverage tiers, positive controls |
 | `reference/archive-requests.md` | Retention rules, payoff ranking, request hygiene, interviews |
+| `reference/kniha.md` | Printed family book: variants, texts, biography rules, translation, page-number mechanics, printing |
 | `reference/upstream-skill.md` | Upstream 0.12.3 SKILL.md (Czech), verbatim: phases, tone, record write-up details |
 | upstream `matriky.md`, `portaly.md`, `metodika.md`, `data.md`, `web.md`, `pribehy.md`, `instalace.md`, `soukromi.md` | unchanged |
