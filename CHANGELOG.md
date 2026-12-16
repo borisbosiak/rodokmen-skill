@@ -22,6 +22,9 @@ Prvá samostatná verzia, postavená na pôvodnom skille 0.12.3.
   návod v `reference/kniha.md`.
 
 **Zmeny**
+- Pri založení projektu sa skopíruje aj `tools/ledger_recipe.json` a priečinok `templates/` (vlastné úpravy šablón sa pri
+  aktualizácii neprepíšu).
+- `kniha_geo.py` vezme naraz viac súborov Natural Earth (rieky, európsky doplnok, hranice) v ľubovoľnom poradí.
 - Kontrola nových verzií, plugin a spätná väzba smerujú na tento repozitár (borisbosiak/rodokmen-skill).
 
 ## 0.12.3 – 9. 12. 2026

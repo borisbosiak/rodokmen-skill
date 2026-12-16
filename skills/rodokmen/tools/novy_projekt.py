@@ -9,7 +9,7 @@ Použití: python3 <skill>/tools/novy_projekt.py <cílová složka> [--ukazka] [
   --vyreseno      po ručním převzetí změn šablony (soubor „ke kontrole“, např. web/src/pages/index.astro) uloží
                   novou verzi šablony jako základ; soubor v projektu nezmění a další aktualizace ho už nehlásí
 
-Vytvoří: data/ (prázdné kostry nebo ukázka), web/ (Astro web), tools/ (kopie nástrojů),
+Vytvoří: data/ (prázdné kostry nebo ukázka), web/ (Astro web), tools/ (kopie nástrojů), templates/ (v2),
 vyrezy/, zdroje/, dokumenty/, pracovni/, CLAUDE.md, .gitignore, .gitattributes (konce řádků LF i na Windows)
 a .claude/launch.json (náhled v Claude desktop). Do .claude/settings.json doplní zákaz přímého curl/wget
 (stahování z archivů jde přes brzdu tools/slusne.py); ostatní nastavení v souboru nechá beze změny.
@@ -284,7 +284,7 @@ def vyresit(dst, cesta):
     if cast == "web":
         v_sablone = os.path.isfile(new) and not set(zbytek.split("/")) & set(SKIP)
     else:
-        v_sablone = os.path.isfile(new) and "/" not in zbytek and zbytek.endswith((".py", ".sh")) and zbytek != "novy_projekt.py"
+        v_sablone = os.path.isfile(new) and "/" not in zbytek and zbytek.endswith((".py", ".sh", ".json")) and zbytek != "novy_projekt.py"
     cek = nacti_cekajici(dst)
     zaznam = cek.get(rel)
     if isinstance(zaznam, dict):
@@ -418,7 +418,7 @@ def main():
     tools = os.path.join(dst, "tools")
     os.makedirs(tools, exist_ok=True)
     nastroje = sorted(f for f in os.listdir(os.path.join(SKILL, "tools"))
-                      if f.endswith((".py", ".sh")) and f != "novy_projekt.py")
+                      if f.endswith((".py", ".sh", ".json")) and f != "novy_projekt.py")   # .json: ledger_recipe.json
     aktualizuj(os.path.join(SKILL, "tools"), dst, "tools", nastroje, zaloha, vysl, stary, cek)
     uloz_cekajici(dst, cek)
     for f in nastroje:   # i ponechaný vlastní .sh s CRLF: Git Bash by skript nespustil
@@ -434,6 +434,13 @@ def main():
         out = os.path.join(dst, name)
         if not os.path.lexists(out) and not mimo(dst, out) and not kolize(dst, out):   # ne přes odkaz mimo projekt
             copy(os.path.join(SKILL, "template", name), out)
+    sablony = os.path.join(SKILL, "templates")   # v2: šablony pro dlouhý výskum; vlastní úpravy nepřepisuje
+    if os.path.isdir(sablony):
+        for name in sorted(os.listdir(sablony)):
+            out = os.path.join(dst, "templates", name)
+            if os.path.isfile(os.path.join(sablony, name)) and not os.path.lexists(out) and not mimo(dst, out) and not kolize(dst, out):
+                os.makedirs(os.path.dirname(out), exist_ok=True)
+                copy(os.path.join(sablony, name), out)
     nastaveni(dst, True if "--hlidac" in sys.argv else False if "--bez-hlidace" in sys.argv else None)
     if not kolize(dst, os.path.join(dst, ".skill_verze")):   # SKILL.md podle něj nabídne aktualizaci; odkaz nahradí
         zapis(os.path.join(dst, ".skill_verze"), cti(os.path.join(SKILL, "VERZE")))

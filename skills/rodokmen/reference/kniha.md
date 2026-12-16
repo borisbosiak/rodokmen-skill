@@ -148,9 +148,14 @@ blank page goes before any chapter that would start on an even (left) page. This
 ## Map
 
 `kniha/geo.json` (rivers and borders) is optional. Build it once with
-`python3 -I tools/kniha_geo.py <rivers.geojson> [<borders.geojson>]` from Natural Earth 1:10m (public domain):
-"Rivers + lake centerlines" (plus the Europe supplement) and "Admin 0 – Boundary lines". The tool keeps only the
-parts within the villages' bounding box.
+`python3 -I tools/kniha_geo.py <file.geojson> …` from Natural Earth 1:10m (public domain). Give it, in any order,
+"Rivers + lake centerlines", the "Rivers, Europe supplement" (it has the smaller rivers; the global file alone has
+only the largest) and "Admin 0 – Boundary lines". The GeoJSON versions are in
+github.com/nvkelso/natural-earth-vector, folder `geojson/` (`ne_10m_rivers_lake_centerlines`,
+`ne_10m_rivers_europe`, `ne_10m_admin_0_boundary_lines_land`; about 12 MB together, download once). The tool tells
+rivers from borders by Natural Earth's `featurecla`, drops duplicate segments and keeps only the parts within the
+villages' bounding box (a few kB). River names on the map come from `kniha/texty/mapa.json`, not from Natural
+Earth (which uses English or local names such as "Elbe").
 
 Village matching uses the `re` stems from `mista.json` against the facts. A short stem also matches other villages
 ("Lhota" vs "Dolní Lhota"), so check the map against the villages list and tighten the stem in
