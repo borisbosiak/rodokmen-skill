@@ -1,10 +1,28 @@
-# Co je nového
+# Čo je nové
 
-Změny ve skillu rodokmen, nejnovější verze nahoře. Každá verze má na GitHubu i
-[vydání (Releases)](https://github.com/sarsonj/rodokmen-skill/releases) – kdo chce dostávat upozornění,
-dá v repozitáři **Watch → Custom → Releases**.
+Zmeny v slovenskej verzii skillu rodokmen, najnovšia verzia hore. Verzie 0.12.3 a staršie sú zmeny pôvodného
+skillu [sarsonj/rodokmen-skill](https://github.com/sarsonj/rodokmen-skill) (po česky).
 
-Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
+Projekt založený staršou verziou Claude sám ponúkne aktualizovať (spozná to podľa súboru `VERZE`).
+
+## 1.0.0 – 16. 12. 2026
+
+Prvá samostatná verzia, postavená na pôvodnom skille 0.12.3.
+
+**Nové**
+- Slovenské a uhorské pramene: farnosti a stolice v Uhorsku, matriky na FamilySearch a v štátnych archívoch,
+  sčítania, súpisy, cintoríny, vojenské a vysťahovalecké záznamy, žiadosti do archívov.
+- Mená a dátumy v uhorských matrikách: latinské, maďarské, slovenské a nemecké podoby mien, maďarské názvy obcí,
+  dátumy podľa sviatkov.
+- Istota pri každom údaji aj spojení rodič–dieťa, 39 overovacích postupov, evidencia prehľadaného
+  (`tools/ledger.py`) a kontrola príbuzenských sobášov (`tools/pribuznost.py`).
+- Postup pre pomocníkov a pre viac relácií naraz, šablóny v `templates/`.
+- Denné limity pre FamilySearch a ďalšie portály.
+- Rodinná kniha na tlač (PDF) po slovensky alebo po česky: `tools/kniha.py`, `tools/kniha_geo.py`,
+  návod v `reference/kniha.md`.
+
+**Zmeny**
+- Kontrola nových verzií, plugin a spätná väzba smerujú na tento repozitár (borisbosiak/rodokmen-skill).
 
 ## 0.12.3 – 9. 12. 2026
 

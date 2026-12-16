@@ -173,8 +173,9 @@ the sandbox. See `reference/kniha.md`.
 
 ## 4. Feedback to the skill maintainer
 
-Keep upstream's mechanism: generic lessons go to `poznamky_pro_skill.md` with no family data, and the user sends
-them. For v2, label each note `upstream:` (worth a PR to sarsonj) or `v2:` (fork-only).
+Keep upstream's mechanism: generic lessons go to `poznamky_pro_skill.md` with no family data. When the user wants
+to send them, they go as an issue to this fork (https://github.com/borisbosiak/rodokmen-skill/issues), not to the
+original author: this fork is maintained separately.
 
 ## 5. Reference map
 

@@ -1,9 +1,10 @@
 {
   "name": "rodokmen",
-  "version": "0.12.3",
-  "description": "Rodokmen z českých matrik a rodinný web – průvodce pro začátečníky (česky).",
+  "version": "1.0.0",
+  "description": "Rodokmeň zo slovenských, uhorských a českých matrík, rodinný web a kniha na tlač – sprievodca pre začiatočníkov. Založené na sarsonj/rodokmen-skill.",
   "author": {
-    "name": "Jindřich Šaršon"
+    "name": "borisbosiak (úpravy); pôvodný skill Jindřich Šaršon"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "homepage": "https://github.com/borisbosiak/rodokmen-skill"
 }

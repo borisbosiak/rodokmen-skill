@@ -1,213 +1,152 @@
-# Rodokmen – skill pro Claude Code
+# Rodokmeň – skill pre Claude Code (slovenská verzia)
 
-![Rodokmen z matrik a rodinný web – vějíř předků, mapa a zajímavosti](docs/banner.jpg)
+![Rodokmeň z matrík a rodinný web – vejár predkov, mapa a zaujímavosti](docs/banner.jpg)
 
-Claude vás provede tvorbou rodokmenu **od rodinných vzpomínek přes digitalizované matriky až k hezkému rodinnému webu**
-s vějířem předků, mapou, příběhem rodu a výřezy původních zápisů s přepisem a překladem.
-Je určený pro lidi, kteří genealogii nikdy nedělali a neprogramují – technickou práci dělá Claude, vy dodáváte
-znalost rodiny a rozhodujete.
+Claude vás prevedie tvorbou rodokmeňa **od rodinných spomienok cez digitalizované matriky až po rodinný web
+a tlačenú rodinnú knihu**. Skill je pre ľudí, ktorí genealógiu nikdy nerobili a neprogramujú: technickú prácu robí
+Claude, vy dodávate znalosť rodiny a rozhodujete.
 
-Vznikl při skutečném hledání předků jedné rodiny.
+Táto verzia je **upravená pre slovenské a uhorské matriky** a pridáva **rodinnú knihu na tlač (PDF)**.
 
-**Autor a správce:** Jindřich Šaršon ([sarsonj@gmail.com](mailto:sarsonj@gmail.com), [GitHub](https://github.com/sarsonj))
+**Aktuálna verzia: 1.0.0 (vydaná 16. 12. 2026).** Prehľad zmien je v [CHANGELOG.md](CHANGELOG.md), technický
+popis úprav v [V2.md](V2.md).
 
-**Aktuální verze: 0.12.3 (vydána 9. 12. 2026).** Skill se průběžně vyvíjí – opravuji chyby a doplňuji postupy pro další archivy
-podle toho, na co narazíte vy. Jak aktualizovat, najdete v části [Instalace](#instalace), přehled změn
-po verzích v [CHANGELOG.md](CHANGELOG.md).
+## Pôvod a autorstvo
 
-> **Než začnete**
+Skill vychádza zo skillu [**rodokmen-skill**](https://github.com/sarsonj/rodokmen-skill) od Jindřicha Šaršona,
+ktorý vznikol pre české matriky a rodinný web. Celý základ – postup práce, nástroje pre české archívy, výrezy
+zápisov, kontrola dát, rodinný web s vejárom predkov a mapou – je jeho práca. Táto verzia stojí na jeho verzii
+0.12.3 a ďalej sa vyvíja samostatne, **nie je to oficiálna verzia pôvodného autora**. Chyby a otázky k tejto
+verzii preto patria [sem](https://github.com/borisbosiak/rodokmen-skill/issues), nie pôvodnému autorovi.
+
+Niektoré postupy sú prevzaté z [sliday/genealogy-research](https://github.com/sliday/genealogy-research)
+(podrobnosti v súbore [NOTICE](NOTICE)).
+
+## Čo je oproti pôvodnému skillu nové
+
+- **Slovenské a uhorské pramene.** Ako fungovali farnosti, filiálky a stolice v Uhorsku, kde sú matriky
+  (FamilySearch, štátne archívy), sčítania ľudu, pozemkové a daňové súpisy, cintoríny, vojenské a vysťahovalecké
+  záznamy. Návod na písomné žiadosti do archívov a na matričné úrady.
+- **Mená a dátumy v uhorských matrikách.** Latinské, maďarské, slovenské a nemecké podoby krstných mien
+  a priezvisk, maďarské názvy obcí, latinské skratky a dátumy podľa sviatkov.
+- **Prísnejšia práca s dôkazmi.** Pri každom údaji aj pri každom spojení rodič–dieťa je uvedené, ako je istý
+  (doložený, pravdepodobný, málo istý, podľa rodiny). Skill má zoznam 39 overovacích postupov a eviduje, čo už
+  bolo pri každom predkovi prehľadané, aby sa nič nehľadalo dvakrát a nič sa nevynechalo.
+- **Vek v starých záznamoch.** Pravidlá, ako odhadnúť rok narodenia z veku pri úmrtí alebo sobáši, keď ľudia
+  vek často preháňali.
+- **Pomocníci a dlhý výskum.** Postup, ako Claude rozdelí čítanie veľa snímok medzi pomocníkov a výsledky sám
+  overí, a ako viac relácií naraz pracuje na jednom rodokmeni bez toho, aby si prepisovali prácu.
+- **Šetrnosť k archívom.** Denné limity pre FamilySearch a ďalšie portály, aby účet ani IP adresa neboli
+  zablokované.
+- **Rodinná kniha na tlač.** Z rodokmeňa urobí knihu vo formáte A4 na krúžkovú väzbu: vejár všetkých pokolení,
+  rody, mapa, kde predkovia žili, životopisy predkov, príbehy, obrázky a registre. Kniha môže byť po slovensky
+  alebo po česky a pre rôznych členov rodiny (od koho sa predkovia počítajú). Návod je v
+  [reference/kniha.md](skills/rodokmen/reference/kniha.md).
+
+Čo zostalo z pôvodného skillu bez zmeny: nástroje pre české archívy, rodinný web, ochrana súkromia a brzda
+proti zablokovaniu archívom. **Web a hlásenia nástrojov sú zatiaľ po česky.**
+
+> **Skôr než začnete**
 >
-> Tento skill **nenahrazuje genealoga** ani zkušeného badatele. Je to pomůcka, která umí rychle projít hodně matrik.
-> Umělá inteligence ale dělá chyby: špatně přečte jméno, splete si dva Jany ze stejné vsi nebo spojí rodiny, které
-> k sobě nepatří. Skill se tomu snaží bránit – u každého údaje je zdroj a výřez původního zápisu, údaje se navzájem
-> kontrolují a nejisté věci jsou označené. Za správnost rodokmenu ale ručíte vy. Používáte ho na vlastní odpovědnost.
+> Tento skill **nenahrádza genealóga** ani skúseného bádateľa. Je to pomôcka, ktorá vie rýchlo prejsť veľa matrík.
+> Umelá inteligencia ale robí chyby: zle prečíta meno, zamení dvoch Jánov z tej istej obce alebo spojí rodiny,
+> ktoré k sebe nepatria. Skill sa tomu snaží brániť – pri každom údaji je zdroj a výrez pôvodného zápisu, údaje
+> sa navzájom kontrolujú a neisté veci sú označené. Za správnosť rodokmeňa ale ručíte vy. Používate ho na vlastnú
+> zodpovednosť.
 >
-> Projekt vznikl i jako **test toho, kam současná AI dosáhne**. Chtěl jsem zkusit úkol, který je opravdu těžký:
-> kurrent, latina, zkratky farářů, stejná jména a dlouhé řetězce závěrů. Výsledky mě překvapily, ale nejsou to
-> výsledky profesionála.
->
-> Kdo potřebuje rodokmen, na který se dá spolehnout (dědictví, publikace, sporné případy), nebo se zasekne na místě,
-> kam matriky nestačí, ať se obrátí na genealoga. Začít můžete u
-> [České genealogické a heraldické společnosti](https://www.genealogie.cz) (Praha a pobočky po Čechách) nebo
-> u [Moravské genealogické a heraldické společnosti](https://www.mghs.cz) (Brno). Obě pořádají kurzy a přednášky
-> a mají knihovnu. Rodokmen ze skillu, kde je u každého údaje zdroj a snímek, může genealogovi posloužit jako dobrý
-> podklad.
->
-> **Jste genealog nebo zkušený badatel?** Budu rád za kritiku. Když uvidíte chybu v postupu, ve čtení nebo v tom,
-> co skill radí, [založte issue](https://github.com/sarsonj/rodokmen-skill/issues) nebo mi napište. Vaše zkušenost
-> je přesně to, co AI chybí.
+> Kto potrebuje rodokmeň, na ktorý sa dá spoľahnúť (dedičstvo, publikácia, sporné prípady), alebo sa zasekne
+> tam, kam matriky nestačia, nech sa obráti na genealóga. Začať môžete pri
+> [Slovenskej genealogicko-heraldickej spoločnosti](https://www.sghs.sk) alebo v štátnych archívoch.
 
-**Přečetla AI něco špatně, něco nefunguje nebo jste narazili na jiný problém?**
-[Založte prosím issue na GitHubu →](https://github.com/sarsonj/rodokmen-skill/issues/new)
-(víc v části [Zpětná vazba](#zpětná-vazba-a-vaše-zkušenosti)).
+## Čo budete potrebovať
+- **Claude Code** (aplikácia pre Mac/Windows alebo príkazový riadok) a platené predplatné Claude. Rodokmeň je
+  dlhá práca a spotrebuje dosť kreditov; na celý rodokmeň počítajte aspoň s najnižším tarifom **Max**.
+- **Počítač s macOS alebo Windows.**
+- Programy **Python 3, Node.js, ImageMagick a git**. Claude skontroluje, čo chýba, a pomôže s inštaláciou.
+- **Prehliadač pre Clauda** (doplnok Playwright) na portály, ktoré sťahovanie nástrojom nepúšťajú:
+  `/plugin install playwright@claude-plugins-official`, potom reštart.
+- Bezplatný **účet na FamilySearch** – väčšina slovenských matrík je tam.
+- Na rodinnú knihu: **Google Chrome** a nástroje **poppler** (`pdftotext`, `pdfinfo`). V Claude Code na Macu sa
+  krok, ktorý robí PDF, musí spustiť mimo sandboxu (Claude sa opýta).
 
-## Jak vypadá web
-Ukázkový web s vymyšlenou rodinou Novákových (260 předků v 11 generacích) má na úvodní stránce příběh rodu, zajímavosti,
-mapu, kde předci žili, osm rodů a vějíř předků. Další stránky: rodokmen po rodinách, karty osob, výřezy zápisů
-s přepisem a překladem, „Co hledáme“ a deník hledání. **[Podívejte se na celou úvodní stránku ukázky →](docs/ukazka-web.png)**
+## Inštalácia
 
-## Co budete potřebovat
-- **Claude Code** (aplikace pro Mac/Windows nebo příkazová řádka) a placené předplatné Claude. Rodokmen je
-  dlouhá práce – počítejte s několika večery a s tím, že spotřebuje dost kreditů. Nejlevnější tarif **Pro bude
-  nejspíš málo** (stačí na vyzkoušení), na celý rodokmen počítejte aspoň s nejnižším tarifem **Max**.
-  Po dokončení můžete předplatné zase snížit nebo zrušit, web i data vám zůstanou.
-- **Počítač s macOS nebo Windows** (obojí vyzkoušeno; Windows 11 s Pythonem z python.org a Git Bashem).
-  Linux by měl fungovat, ale vyzkoušený není.
-- Programy **Python 3, Node.js, ImageMagick a git**. Nemusíte je instalovat předem – Claude zkontroluje, co chybí,
-  a pomůže s instalací (na Macu přes [Homebrew](https://brew.sh), na Windows přes winget).
-- Pro střední a jižní Čechy a Moravu (SOA Praha, SOA Třeboň, MZA Brno, ZA Opava) **prohlížeč pro Clauda** –
-  doplněk Playwright.
-  Tyto archivy stahovací nástroje nepouštějí, Claude proto čte matriky přímo v jejich prohlížeči. Instalace
-  v Claude Code: `/plugin install playwright@claude-plugins-official`, pak restart. Bez něj můžete Claudovi
-  posílat snímky obrazovky sami.
-- Volitelně účet na [Cloudflare](https://www.cloudflare.com) (zdarma, založíte ho při zveřejnění), pokud chcete web zveřejnit pro rodinu.
-
-## S jakými modely to vzniklo
-AI se vyvíjí rychle a za pár měsíců může skill dávat lepší, nebo jen jiné výsledky. Proto je tu uvedeno, s čím byl
-vyzkoušený.
-
-- **Stav k 9. 12. 2026 (verze 0.12.3):** Claude Code s hlavním modelem **Claude Opus 5.5**. Pomocníci, kteří hledají
-  a čtou matriky jako první, běží na **Claude Sonnet 5.5**. Každý jejich nález pak hlavní model ověřuje na snímku.
-- Vyzkoušeno na několika skutečných rodokmenech (největší má 243 předků v 11 generacích a 192 matričních zápisů).
-  Výsledek se porovnával s větví, kterou jsme léta dělali ručně.
-
-S jiným nebo slabším modelem počítejte s víc chybami ve čtení starého písma.
-
-## Instalace
-
-### Varianta A – jako plugin (doporučeno)
-V Claude Code napište:
+### Ako plugin (odporúčané)
+V Claude Code napíšte:
 ```
-/plugin marketplace add sarsonj/rodokmen-skill
+/plugin marketplace add borisbosiak/rodokmen-skill
 /plugin install rodokmen@rodokmen-skill
 ```
-Pak Claude Code restartujte (do běžící relace se nový plugin nenačte).
-**Aktualizace.** Claude Code u pluginů od jiných autorů než Anthropic nové verze sám nehlídá. Máte dvě možnosti:
-- **Automaticky (doporučuji):** jednou v `/plugin` na kartě **Marketplaces** vyberte `rodokmen-skill` a zapněte
-  automatické aktualizace (Enable auto-update). Nová verze se pak stáhne při spuštění Claude Code.
-- **Ručně:** v terminálu (nebo v Claude Code s `!` na začátku)
-  ```
-  claude plugin marketplace update rodokmen-skill
-  claude plugin update rodokmen@rodokmen-skill
-  ```
-  O nových verzích se dozvíte přes **Watch → Custom → Releases** na GitHubu.
+Potom Claude Code reštartujte.
 
-Po aktualizaci Claude Code restartujte. Rozpracovaný projekt pak Claude při další práci sám nabídne aktualizovat
-na novou verzi (vaše data i vlastní úpravy webu a nástrojů zůstanou, změny šablony se do nich sloučí).
+Ak už máte nainštalovaný pôvodný skill od sarsonj, najprv ho odstráňte (`/plugin` → Marketplaces →
+`rodokmen-skill` → Remove), oba majú rovnaký názov.
 
-### Varianta B – ručně
-Stáhněte repozitář (zelené tlačítko **Code → Download ZIP** na GitHubu, nebo `git clone`) a zkopírujte složku
-`skills/rodokmen` do `~/.claude/skills/` (na Windows `C:\Users\<jméno>\.claude\skills\`). Výsledek:
-`~/.claude/skills/rodokmen/SKILL.md`.
+**Aktualizácie:** v `/plugin` na karte **Marketplaces** vyberte `rodokmen-skill` a zapnite automatické
+aktualizácie, alebo ručne:
+```
+claude plugin marketplace update rodokmen-skill
+claude plugin update rodokmen@rodokmen-skill
+```
 
-Pak Claude Code restartujte.
+### Ručne
+Stiahnite repozitár (**Code → Download ZIP**) a skopírujte priečinok `skills/rodokmen` do `~/.claude/skills/`.
+Výsledok: `~/.claude/skills/rodokmen/SKILL.md`. Potom Claude Code reštartujte.
 
-## První spuštění
-1. Spusťte Claude Code (klidně v domovské složce) a napište třeba:
-   > Chci udělat rodokmen své rodiny.
+## Prvé spustenie
+1. Spustite Claude Code a napíšte napríklad:
+   > Chcem urobiť rodokmeň svojej rodiny.
 
-   nebo přímo `/rodokmen`.
-2. Claude zkontroluje programy, založí složku projektu (např. `~/Rodokmen`) a začne se ptát na rodinu.
-   Připravte si, co víte o rodičích, prarodičích a pradědečcích, a rodinné dokumenty (rodné a oddací listy, parte,
-   fotky, kroniky) – stačí vyfotit mobilem.
-3. **Příště otevírejte Claude Code přímo ve složce projektu** (`cd ~/Rodokmen && claude`, nebo v aplikaci
-   vyberte tuto složku). Claude si přečte, kde jste skončili, a naváže.
+   alebo priamo `/rodokmen`.
+2. Claude skontroluje programy, založí priečinok projektu a začne sa pýtať na rodinu. Pripravte si, čo viete
+   o rodičoch, starých rodičoch a prarodičoch, a rodinné doklady (rodné a sobášne listy, parte, fotky) – stačí ich
+   odfotiť mobilom.
+3. **Nabudúce otvárajte Claude Code priamo v priečinku projektu.** Claude si prečíta, kde ste skončili, a nadviaže.
 
-Chcete nejdřív vidět, jak web vypadá? Řekněte: *„Ukaž mi ukázkový web.“* Claude založí ukázkový projekt
-s vymyšlenou rodinou a spustí náhled.
-
-## Jak to probíhá
-| Fáze | Co děláte vy | Co dělá Claude |
+## Ako to prebieha
+| Fáza | Čo robíte vy | Čo robí Claude |
 |---|---|---|
-| 0. Příprava | potvrdíte instalaci programů | založí projekt |
-| 1. Rozhovor | vyprávíte, dodáte dokumenty, zeptáte se příbuzných | zapisuje, čte dokumenty, navrhuje otázky |
-| 2. Matriky | rozhodujete sporná místa | hledá svazky, stahuje a čte zápisy, dělá výřezy, přepisy a překlady, vede deník hledání |
-| 3. Příběhy | doplníte rodinné historky, schválíte texty | průběžně sbírá zajímavosti, napíše „Příběh <vašeho rodu>“ |
-| 4. Web | díváte se a říkáte, co upravit | staví web a ukazuje náhled |
-| 5. Zveřejnění | založíte účet na Cloudflare (nebo Netlify), schválíte obsah | nasadí web s přihlášením rodinnou otázkou |
+| 0. Príprava | potvrdíte inštaláciu programov | založí projekt |
+| 1. Rozhovor | rozprávate, dodáte doklady, opýtate sa príbuzných | zapisuje, číta doklady, navrhuje otázky |
+| 2. Matriky | rozhodujete sporné miesta | hľadá knihy, číta zápisy, robí výrezy, prepisy a preklady, vedie denník hľadania |
+| 3. Príbehy | doplníte rodinné historky, schválite texty | zbiera zaujímavosti, napíše príbeh rodu |
+| 4. Web | pozeráte a hovoríte, čo upraviť | stavia web a ukazuje náhľad |
+| 5. Kniha | vyberiete, pre koho a v akom jazyku | pripraví texty, vy ich schválite, urobí PDF na tlač |
 
-Matriky jsou online jen do určitého data: narození starší než 100 let, sňatky 75 a úmrtí 30 let.
-O mladší údaje se žádá na matričním úřadě. Claude vám řekne, kdy to je potřeba.
+Matriky sú verejne prístupné len do určitého dátumu: narodenia staršie ako 100 rokov, sobáše 75 a úmrtia 30 rokov.
+O mladšie údaje sa žiada na matričnom úrade. Claude vám povie, kedy je to potrebné.
 
-## Co je v repozitáři
+## Čo je v repozitári
 ```
 skills/rodokmen/
-  SKILL.md           průvodce pro Clauda (fáze, pravidla)
-  reference/         podrobné návody: příprava počítače, čtení matrik, portály archivů, metodika
-                     (spojování záznamů, mrtvé body, prameny mimo ČR), formát dat, web, soukromí
-  tools/             nástroje v Pythonu (ARON, výřezy, rámečky, mapa, kontrola dat, export do webu, vějíř)
-  template/          šablona projektu: prázdná data, ukázková rodina, web (Astro)
-.claude-plugin/      instalace jako plugin
+  SKILL.md           návod pre Clauda (fázy, pravidlá)
+  reference/         podrobné návody: pramene, čítanie matrík, overovanie, mená a dátumy, web, kniha, súkromie
+  tools/             nástroje v Pythone (archívy, výrezy, kontrola dát, web, evidencia prehľadaného, kniha)
+  templates/         šablóny pre dlhý výskum (hypotézy, zadanie pre pomocníka, odovzdanie práce)
+  template/          šablóna projektu: prázdne dáta, ukážková rodina, web (Astro)
+.claude-plugin/      inštalácia ako plugin
 ```
 
-## Co umí a co ne
-- **Hotové nástroje** (bez prohlížeče) mají: východní Čechy (SOA Zámrsk, ARON), západní Čechy (SOA Plzeň,
-  Porta fontium) a Prahu (AHMP a policejní přihlášky 1850–1914). Pro severní Čechy (SOA Litoměřice) stahuje
-  snímky nástrojem, knihu ale najde přes prohlížeč. Pro Rakousko je postup přes Matriculu.
-- **Jen přes prohlížeč:** střední Čechy (SOA Praha, eBadatelna – i urbáře a gruntovní knihy), jižní Čechy
-  (SOA Třeboň) a Morava (MZA Brno) – tyto archivy od listopadu 2026 stahovací nástroje odmítají, Claude proto
-  zápis přiblíží v jejich prohlížeči a uloží snímek obrazovky. Opava taky přes prohlížeč. Funguje to, ale je to
-  pomalejší.
-- U úředníků, vojáků a lékařů hledá i v **dobových novinách** (ANNO, Kramerius) – kariéra, vyznamenání, parte.
-- Umí načíst **rodinný strom z MyHeritage** a dalších služeb (export GEDCOM, z MyHeritage i zálohu stromu z programu
-  Family Tree Builder) a udělat z něj plán hledání.
-- Průběžně sbírá **zajímavosti** (svatby na poslední chvíli, rod sto let v jednom domě…) a s vámi napíše
-  **Příběh vašeho rodu** – hlavní článek webu.
-- Claude čte staré písmo dobře, ale ne bezchybně. Proto ke každému zápisu ukládá výřez s vyznačeným místem,
-  aby se to dalo zkontrolovat, a nejistá místa označuje otazníkem.
-- Placené služby (MyHeritage, Ancestry) Claude hromadně neprochází – vede to k zablokování účtu.
+## Súkromie
+Projekt obsahuje osobné údaje vašej rodiny a zostáva na vašom počítači. Web je chránený rodinnou otázkou a nie
+je indexovaný vyhľadávačmi; je to ľahká ochrana proti náhodným návštevníkom, nie trezor. O žijúcich ľuďoch píše
+Claude len meno a rok narodenia. **Rodinná kniha obsahuje žijúcich príbuzných – PDF nikde nezverejňujte**, len
+vytlačte alebo pošlite rodine. Ak chcete projekt zálohovať na GitHub, použite **súkromný** repozitár.
 
-## Soukromí
-Projekt obsahuje osobní údaje vaší rodiny. Zůstává na vašem počítači. Web je chráněný rodinnou otázkou
-a není indexovaný vyhledávači; bez nastavené otázky ho nástroj nenasadí. Je to lehká ochrana proti náhodným
-návštěvníkům, ne trezor: kdo zná odpověď, vidí všechno, co na web dáte. Claude má pokyn psát o žijících lidech
-jen jméno a rok narození a před zveřejněním s vámi projít, co o nich web říká – kód to ale nevynucuje,
-rozhodnutí je na vás.
-Pokud projekt chcete zálohovat na GitHub, použijte **soukromý** repozitář.
+## Spätná väzba
+Chyby, zle prečítané zápisy alebo nápady prosím [založte ako issue](https://github.com/borisbosiak/rodokmen-skill/issues/new).
+Issues sú verejné, preto do nich nepíšte údaje o žijúcich ľuďoch.
 
-## Zpětná vazba a vaše zkušenosti
-Děkuji všem, kdo mi poslali připomínky – jen verze 0.5.0 zapracovala přes čtyřicet podnětů od šesti lidí (podpora
-Windows a staršího ImageMagicku, postupy pro MZA Brno a ZA Opava, bezpečná úprava dat a další). Každou připomínku čtu
-a průběžně zapracovávám – ne každou hned a ne každou doslova, aby skill zůstal jednoduchý pro všechny.
+Claude si počas práce zapisuje do `poznamky_pro_skill.md` (v projekte), čo by sa dalo zlepšiť – bez údajov
+o vašej rodine. Nič sa neposiela samo.
 
-**Chyby a problémy** – AI špatně přečetla zápis, spojila nesprávné lidi, nějaký krok nefunguje nebo spadl nástroj –
-prosím [založte jako issue na GitHubu](https://github.com/sarsonj/rodokmen-skill/issues/new) (stačí bezplatný účet).
-Popište, co se stalo, a pokud jde o čtení zápisu, přidejte odkaz na snímek v archivu. Issues jsou veřejné, proto
-do nich nepište údaje o žijících lidech.
+## Bezpečnosť
+Skill je obyčajný text (návod pre Clauda) a niekoľko skriptov v Pythone; všetko si môžete pred inštaláciou
+pozrieť tu v repozitári. Plugin nemá automaticky spúšťaný kód okrem voliteľného strážcu siete, na ktorého sa
+Claude opýta pri zakladaní projektu. Skripty zapisujú do priečinka projektu a do vlastnej vyrovnávacej pamäte
+a pristupujú len k archívnym portálom, mapovým službám a pri zverejnení webu k hostingu, ktorý si vyberiete.
+Podrobnosti sú v pôvodnom [README sarsonj/rodokmen-skill](https://github.com/sarsonj/rodokmen-skill#bezpečnost).
 
-Budu rád i za další zkušenosti. Napište mi na **sarsonj@gmail.com**, co fungovalo, co ne, jaký archiv jste použili, co vám na webu chybělo.
-Užitečné změny rád zapracuji do skillu, aby je měli k dispozici i ostatní. Další verze tak bude lepší pro každého,
-kdo hledá své předky.
-
-Nemusíte nic sepisovat sami. Claude si během práce zapisuje do `poznamky_pro_skill.md` (v projektu), co by šlo zlepšit:
-chyby, nové archivy, postupy a nápady, bez údajů o vaší rodině. Občas vám je nabídne k odeslání. Nic se neposílá samo:
-když budete chtít, zkopírujte je do e-mailu.
-
-## Bezpečnost
-Skill je obyčejný text (návod pro Clauda) a pár skriptů v Pythonu. Všechno si můžete před instalací prohlédnout
-tady v repozitáři.
-- **Žádný automaticky spouštěný kód.** Plugin nemá hooky ani MCP servery. Skripty spouští jen Claude, když je
-  při práci potřebuje, a Claude Code se vás na ně zeptá.
-  Jediná výjimka je volitelný **hlídač sítě**. Claude se na něj zeptá při zakládání projektu a bez vašeho souhlasu
-  se nezapne. Je to malý skript v projektu (`tools/hlidac_site.py`, hook v `.claude/settings.json` projektu). Před
-  každým příkazem i čtením stránky přes WebFetch zkontroluje, jestli nejde na web archivu mimo brzdu, a takový příkaz
-  zamítne. Sám nic nestahuje
-  ani nikam neposílá. Vypnete ho příkazem `novy_projekt.py <projekt> --bez-hlidace`.
-- **Brzda proti zablokování archivem.** Archivy blokují IP adresu po sérii rychlých dotazů. Nástroje proto mají
-  společný limit pro každý web (`tools/slusne.py`) a po varování archivu se na 30 minut zastaví. Projekt má
-  v `.claude/settings.json` zakázané přímé `curl` a `wget`, stahuje se jen přes brzdu.
-- **Kam skripty sahají:** zapisují do složky projektu rodokmenu (stažené snímky, mezivýsledky, web).
-  Výjimkou jsou dočasné soubory systému, stav brzdy (pár malých souborů v `~/.cache/rodokmen_slusne`, na Windows
-  v `%LOCALAPPDATA%`), mezipaměť stažených snímků (`~/.cache/rodokmen_snimky`, nejvýš 5 GB, lze kdykoli smazat),
-  npm při instalaci webu a přihlášení nástroje pro nasazení (Cloudflare, Netlify, CapRover), pokud web zveřejňujete. Mimo
-  projekt nic nemažou ani nepřepisují – kromě nejdéle nepoužitých snímků ve vlastní mezipaměti nad limitem.
-- **Na které servery chodí:** archivní portály (ARON SOA Zámrsk, SOA Třeboň, SOA Plzeň – Porta fontium, SOA Praha –
-  eBadatelna, AHMP, Národní archiv, SOA Litoměřice, Matricula), noviny (ANNO, Kramerius), OpenStreetMap (mapa
-  a souřadnice obcí) a při instalaci webu registr npm.
-  Na Cloudflare (nebo Netlify) jen tehdy, když web sami zveřejníte. Nikam jinam nic neposílají, ani vaše data, ani poznámky.
-- **Doporučení:** nechte v Claude Code zapnuté schvalování příkazů, aspoň dokud si nezvyknete, co Claude dělá.
-  Obecně instalujte skilly a pluginy jen od lidí, kterým věříte. Skill nikdo předem nekontroluje a Claude se
-  jeho návodem řídí.
-
-## Licence
-Skill je pod licencí [MIT](LICENSE): smíte ho volně používat, upravovat a šířit dál, jen zachovejte uvedení autora (Jindřich Šaršon).
+## Licencia
+[MIT](LICENSE), rovnako ako pôvodný skill. Zachovajte uvedenie autorov: Jindřich Šaršon (pôvodný skill)
+a autori úprav v tomto repozitári.

@@ -1,14 +1,14 @@
 {
   "name": "rodokmen-skill",
-  "description": "Skill pro Claude Code: rodokmen z českých matrik a rodinný web.",
+  "description": "Skill pre Claude Code: rodokmeň zo slovenských a uhorských matrík, rodinný web a kniha na tlač.",
   "owner": {
-    "name": "Jindřich Šaršon"
+    "name": "borisbosiak"
   },
   "plugins": [
     {
       "name": "rodokmen",
       "source": "./",
-      "description": "Rodokmen z českých matrik a rodinný web – průvodce pro začátečníky (česky)."
+      "description": "Rodokmeň zo slovenských, uhorských a českých matrík, rodinný web a kniha na tlač – sprievodca pre začiatočníkov. Založené na sarsonj/rodokmen-skill."
     }
   ]
 }
