@@ -83,6 +83,10 @@ T = {
   gen_pod="{n} předků, narozeni zhruba {a}–{b}",
   dvakrat="v rodokmenu dvakrát", jeho="jeho", jej="její", syn="syn", dcera="dcera",
   zije="Žijící osoba – v knize uvádíme jen jméno a rok narození.", narozeni="narození: ",
+  k_dnes="Rodina dnes", k_muj="Můj příběh",
+  muj_uvod="Tyto stránky jsou pro vás. Zapište, co si pamatujete – jednou to budou číst ti, kdo přijdou po vás.",
+  muj_otazky=("Kde a kdy jsem se narodil(a) a kde jsem vyrůstal(a)", "Na koho z rodiny nejraději vzpomínám",
+              "Co mi vyprávěli prarodiče", "Co bych chtěl(a), aby o mně věděla vnoučata"),
   snimek="snímek", dalsie="Další zápisy:", pri="u", zapisy="Zápisy:", side="Sourozenci a blízcí",
   tab=("č.", "jméno", "roky", "pok.", "s."), pocet_z=("zápis", "zápisy", "zápisů"),
   pramene_text="Matriky a soupisy, ze kterých pocházejí zápisy v této knize.",
@@ -134,6 +138,10 @@ T = {
   gen_pod="{n} predkov, narodení zhruba {a}–{b}",
   dvakrat="v rodokmeni dvakrát", jeho="jeho", jej="jej", syn="syn", dcera="dcéra",
   zije="Žijúca osoba – v knihe uvádzame len meno a rok narodenia.", narozeni="narodenie: ",
+  k_dnes="Rodina dnes", k_muj="Môj príbeh",
+  muj_uvod="Tieto strany sú pre vás. Zapíšte, čo si pamätáte – raz to budú čítať tí, čo prídu po vás.",
+  muj_otazky=("Kde a kedy som sa narodil(a) a kde som vyrastal(a)", "Na koho z rodiny najradšej spomínam",
+              "Čo mi rozprávali starí rodičia", "Čo by som chcel(a), aby o mne vedeli vnúčatá"),
   snimek="snímka", dalsie="Ďalšie zápisy:", pri="pri", zapisy="Zápisy:", side="Súrodenci a blízki",
   tab=("č.", "meno", "roky", "pok.", "s."), pocet_z=("zápis", "zápisy", "zápisov"),
   pramene_text="Matriky a súpisy, z ktorých pochádzajú zápisy v tejto knihe.",
@@ -172,6 +180,7 @@ def nacitaj_konfig():
     k.setdefault("jazyk_dat", "cs")
     k.setdefault("uroven_rodu", 5)
     k.setdefault("informatori", [])
+    k.setdefault("zijici", "jmeno")   # žijící v knize: "jmeno" (jen jméno a rok) nebo "udaje" (fakta bez adres a telefonů)
     return k
 
 
@@ -228,6 +237,16 @@ def zije(p):
         return False
     m = re.search(r"\b(1[5-9]\d\d|20\d\d)\b", y)
     return bool(m) and int(m.group(1)) > datetime.date.today().year - 100
+
+
+ADRESA = re.compile(r"(?:\+?\d(?:[ /-]?\d){8,})|(?:\b(?:ul\.|ulice|ulica|nám\.|námestie|náměstí|tel\.|telefon)\s*[^,;)]*)",
+                    re.I)
+
+
+def bez_adresy(t):
+    """Fakta žijících: pryč s ulicí, číslem domu a telefonem (obec a rok zůstanou)."""
+    t = ADRESA.sub("", t)
+    return re.sub(r"\s*,\s*(?=[,;)]|$)|\(\s*\)", "", t).strip(" ,;")
 
 
 # ───────────────────────── jazyk a čištění žargonu ─────────────────────────
@@ -301,6 +320,11 @@ class Kniha:
         self.strany = {}      # kotva → číslo strany
         self.obrazky = []     # (soubor, popis) – do seznamu zdrojů
         self.pouzite_dok = set()
+        self.zijici = self.v.get("zijici") or d["KONF"].get("zijici", "jmeno")
+
+    def skryt(self, p):
+        """Žijící, o kterém kniha uvádí jen jméno a rok (nastavení "zijici": "jmeno")."""
+        return zije(p) and self.zijici != "udaje"
 
     def rel_gen(self, n):
         return gen(n) - self.g0
@@ -327,7 +351,10 @@ class Kniha:
 
     def roky(self, n):
         p = self.d["P"][n]
-        return "" if zije(p) and n != self.ego else self.L.drobne(p.get("y", ""))
+        if self.skryt(p) and n != self.ego:   # jen rok narození, jak slibuje text „zije“
+            m = re.search(r"\b(1[5-9]\d\d|20\d\d)\b", p.get("y", ""))
+            return f"* {m.group(1)}" if m else ""
+        return self.L.drobne(p.get("y", ""))
 
     def fmt(self, text):
         """Dosadí {genitiv}, {pocet} … do ručně psaného textu; neznámé {…} nechá být."""
@@ -875,9 +902,11 @@ def hlavicka_osoby(kn, n):
 
 def fakty(kn, n):
     p = kn.d["P"][n]
-    if zije(p):
+    if kn.skryt(p):
         return f'<p class="zije">{E(kn.t["zije"])}</p>'
     fs = [kn.L.cisti(kn.L.preloz(f)) for f in p.get("f", [])]
+    if zije(p):   # i s plnými údaji: bez ulic a telefonů
+        fs = [bez_adresy(f) for f in fs]
     fs = [re.sub(r"^\* ", kn.t["narozeni"], f) for f in fs if f]
     return "<ul class=\"fakty\">" + "".join(f"<li>{inline(f, kn)}</li>" for f in fs) + "</ul>" if fs else ""
 
@@ -912,12 +941,12 @@ def zaznam_fig(kn, r, maly=False):
 def osoba_plna(kn, n, pouzite):
     p, t = kn.d["P"][n], kn.t
     h = ['<article class="osoba plna">', hlavicka_osoby(kn, n)]
-    if not zije(p):
+    if not kn.skryt(p):
         bio = kn.d["BIO"].get(n)
         if bio:
             h.append(f'<p class="bio">{inline(bio, kn)}</p>')
     h.append(fakty(kn, n))
-    if not zije(p):
+    if not kn.skryt(p):
         zz = zaznamy_osoby(kn, n)
         nove = [r for r in zz if r not in pouzite]
         stare = [r for r in zz if r in pouzite and pouzite[r] != n]
@@ -945,8 +974,8 @@ def osoba_kratka(kn, n, pouzite):
     p, t = kn.d["P"][n], kn.t
     bio = kn.d["BIO"].get(n)
     h = ['<article class="osoba kratka">', hlavicka_osoby(kn, n)]
-    h.append(f'<p class="bio">{inline(bio, kn)}</p>' if bio and not zije(p) else fakty(kn, n))
-    if not zije(p):
+    h.append(f'<p class="bio">{inline(bio, kn)}</p>' if bio and not kn.skryt(p) else fakty(kn, n))
+    if not kn.skryt(p):
         zz = zaznamy_osoby(kn, n)
         nove = [r for r in zz if r not in pouzite]
         if nove:
@@ -959,6 +988,52 @@ def osoba_kratka(kn, n, pouzite):
                 f'{E(t["druh"].get(kn.d["Z"][r].get("druh"), ""))} {E(str(kn.d["Z"][r].get("datum", "")))}' for r in zz) + "</p>")
     h.append("</article>")
     return "\n".join(h)
+
+
+# ── závěrečné kapitoly (volitelné) ──
+def rodina_dnes_data(kn):
+    """kniha/texty/rodina_dnes_<varianta>.json, jinak rodina_dnes.json; None = kapitola se vynechá."""
+    for f in (f"rodina_dnes_{kn.vid}.json", "rodina_dnes.json"):
+        x = jload(os.path.join(TEXTY, f), None)
+        if x:
+            return x
+    return None
+
+
+def dnes_uzel(kn, o, hlavni=False):
+    if not isinstance(o, dict) or not o.get("n"):
+        return ""
+    jm = f'<b>{E(o["n"])}</b>' if hlavni else E(o["n"])
+    roky = f' <span class="roky">{E(kn.L.drobne(o.get("y", "")))}</span>' if o.get("y") else ""
+    par = o.get("partner")
+    par = f' <span class="sobas">⚭</span> {E(par["n"])}' + (f' <span class="roky">{E(par.get("y", ""))}</span>' if par.get("y") else "") \
+        if isinstance(par, dict) and par.get("n") else ""
+    deti = "".join(dnes_uzel(kn, d) for d in o.get("deti", []))
+    return f'<li><span class="uzol">{jm}{roky}{par}</span>' + (f"<ul>{deti}</ul>" if deti else "") + "</li>"
+
+
+def kapitola_dnes(kn):
+    x = rodina_dnes_data(kn)
+    if not x:
+        return None
+    veta = f'<p class="dnes-veta">{E(kn.fmt(x["veta"]))}</p>' if x.get("veta") else ""
+    strom = dnes_uzel(kn, x.get("ja") or {}, hlavni=True)
+    sur = "".join(dnes_uzel(kn, s) for s in x.get("surodenci", []))
+    sur = f'<h5>{E(kn.t["side"])}</h5><ul class="dnes">{sur}</ul>' if sur else ""
+    return (f'<section class="kapitola">{kotva("k-dnes")}<h2>{E(x.get("nazev") or kn.t["k_dnes"])}</h2>{veta}'
+            f'<ul class="dnes">{strom}</ul>{sur}</section>')
+
+
+def kapitola_muj(kn):
+    """Linkované strany na vlastní vzpomínky; varianta "muj_pribeh": true (otázky volitelně "muj_pribeh_otazky")."""
+    if not kn.v.get("muj_pribeh"):
+        return None
+    K, t = kn.d["KONF"], kn.t
+    otazky = kn.v.get("muj_pribeh_otazky") or K.get("muj_pribeh_otazky") or t["muj_otazky"]
+    strany = "".join(f'<div class="linky-strana"><h4>{E(q)}</h4>' + '<div class="linka"></div>' * 22 + "</div>"
+                     for q in otazky)
+    return (f'<section class="kapitola muj">{kotva("k-muj")}<h2>{E(t["k_muj"])}</h2>'
+            f'<p class="dnes-veta">{E(kn.fmt(K.get("muj_pribeh_uvod") or t["muj_uvod"]))}</p>{strany}</section>')
 
 
 # ── přílohy ──
@@ -975,7 +1050,7 @@ def kapitola_prilohy(kn):
              f'</tr></thead><tbody>{"".join(riadky)}</tbody></table></div>')
     sv = {}
     for n in kn.osoby:
-        if zije(P[n]):
+        if kn.skryt(P[n]):
             continue
         for r in zaznamy_osoby(kn, n):
             k = kn.d["Z"][r].get("svazek")
@@ -1152,6 +1227,16 @@ h3.gen { font-size: 20pt; color: var(--zel); margin-top: 0; border-bottom: .4mm 
 .side { font-size: 8.8pt; }
 .side ul { margin: 0; padding-left: 4.5mm; }
 .zije { font-style: italic; color: var(--siv); }
+.dnes-veta { font-style: italic; color: var(--siv); margin: 0 0 6mm; }
+ul.dnes, ul.dnes ul { list-style: none; margin: 0; padding-left: 0; }
+ul.dnes ul { padding-left: 7mm; border-left: .3mm solid var(--zlat); margin-left: 1.5mm; }
+ul.dnes li { margin: 1.6mm 0; break-inside: avoid; }
+ul.dnes .uzol { display: inline-block; }
+.sobas { color: var(--zlat); }
+.linky-strana { break-before: page; }
+.muj .linky-strana:first-of-type { break-before: avoid; }
+.linky-strana h4 { margin: 0 0 4mm; color: var(--hrdz); }
+.linka { height: 9.5mm; border-bottom: .25mm solid #cdbf9f; }
 .kratke { columns: 2; column-gap: 7mm; }
 .osoba.kratka { break-inside: avoid; font-size: 9.2pt; border-top: .25mm solid #e2d9c3; padding-top: 1.6mm; margin-bottom: 4mm; }
 .osoba.kratka .o-hl h4 { font-size: 10.6pt; }
@@ -1175,7 +1260,7 @@ h3.gen { font-size: 20pt; color: var(--zel); margin-top: 0; border-bottom: .4mm 
 .dokument img { max-height: 110mm; }
 """
 
-ZACIATKY = ("k-uvod", "k-rody", "k-mapa", "k-pribehy", "k-predkovia", "k-prilohy")
+ZACIATKY = ("k-uvod", "k-rody", "k-mapa", "k-pribehy", "k-predkovia", "k-dnes", "k-muj", "k-prilohy")
 
 
 def zostav(kn, recto=()):
@@ -1194,6 +1279,11 @@ def zostav(kn, recto=()):
         tel.append(("k-pribehy", pr[0], [("k-pribehy", t["k_pribehy"], 1)] + [(k, x, 2) for k, x in pr[1]]))
     pk, pkap = kapitola_predkovia(kn)
     tel.append(("k-predkovia", pk, [("k-predkovia", t["k_predkove"], 1)] + [(k, x, 2) for k, x in pkap]))
+    for kotv, fn, nazov in (("k-dnes", kapitola_dnes, "k_dnes"), ("k-muj", kapitola_muj, "k_muj")):
+        h = fn(kn)
+        if h:
+            tel.append((kotv, h, [(kotv, (rodina_dnes_data(kn) or {}).get("nazev") or t[nazov]
+                                   if kotv == "k-dnes" else t[nazov], 1)]))
     pp, ppk = kapitola_prilohy(kn)
     tel.append(("k-prilohy", pp, [("k-prilohy", t["k_prilohy"], 1)] + [(k, x, 2) for k, x in ppk]))
     kap = [x for _, _, ks in tel for x in ks]

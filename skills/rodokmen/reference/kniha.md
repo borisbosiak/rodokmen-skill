@@ -22,10 +22,17 @@ reverse, and a back page last.
 6. **Ancestors** – generation by generation. A full entry is used up to generation 4, for every `doc` person, and
    for anyone with a biography up to generation 6. A full entry has the biography, facts, record crops cut to the
    `zvyrazneni.json` boxes, family documents (`dok_*`) and siblings. Others get a short two-column entry.
-7. **Appendices** – list of ancestors with page numbers, sources (volumes, counted), image credits.
+7. **Rodina dnes** (optional) – a small tree from the reader down: partner, children, grandchildren, and the
+   reader's siblings with their families. Names and years only. From `kniha/texty/rodina_dnes.json`.
+8. **Můj příběh / Môj príbeh** (optional) – lined pages with one prompt each, for the reader's own memories.
+9. **Appendices** – list of ancestors with page numbers, sources (volumes, counted), image credits.
 
-Living people (note "Žijící…", or no death and born within the last 100 years) get only their name, with no
-facts, records or years. Inline references `[[128]]` become "name (p. 57)" with the page checked in the PDF.
+**Living people** (note "Žijící…", or no death and born within the last 100 years) are controlled by `zijici`
+(see Configuration). The default, `"jmeno"`, prints the name and birth year only, with no facts or records, as on
+the web. `"udaje"` prints their facts too (birth, marriage, town), and the generator removes street addresses and
+phone numbers from them. **Ask the user which they want**; don't carry the web rule over silently. Many families
+want full facts in a book that stays at home. Either way, don't put street addresses or phone numbers into
+`osoby.py`. Inline references `[[128]]` become "name (p. 57)" with the page checked in the PDF.
 
 ## Run it
 
@@ -57,7 +64,7 @@ the PDFs.** Hand them to the user.
  "varianty": {
   "petr": {"ego": 1, "jmeno": "Petr Novák", "genitiv": "Petra", "nazev": "Odkud pocházíme",
            "podnazev": "Novákovi z Holic", "venovani": "Petrovi – Vánoce 2030", "obalka": "mapa_holice",
-           "tiraz": "", "jazyk": "cs"}
+           "tiraz": "", "jazyk": "cs", "zijici": "udaje", "muj_pribeh": true}
  }
 }
 ```
@@ -73,6 +80,11 @@ the PDFs.** Hand them to the user.
   these become "(podle rodiny)".
 - `pramene_text` / `obrazky_text` / `tiraz_titul` override the generic sentences about sources (for example, name
   the portals actually used).
+- `zijici` – `"jmeno"` (default) or `"udaje"`, top level or per variant; see Living people above.
+- `muj_pribeh: true` (per variant) adds the lined "Můj příběh" pages. The default prompts are four questions
+  (where I was born and grew up, whom I remember most fondly, what my grandparents told me, what I'd like my
+  grandchildren to know). Replace them with `muj_pribeh_otazky` (list, top level or per variant) and the intro
+  sentence with `muj_pribeh_uvod`. Agree the prompts with the user.
 - Optional `kniha/styl.css` is appended after the built-in style (fonts, colours).
 
 ## Hand-written texts: `kniha/texty/`
@@ -92,6 +104,19 @@ Every file is optional. A header of `key: value` lines, a `---` line, then simpl
 | `mista_doplnek.json` | – | Book-only villages missing from `mista.json` (`{"Obec": {"re","lat","lon"}}`) or extra name forms (`{"Obec": {"re_doplnek": "…"}}`) |
 
 Story files are sorted by name, so number them (`10-…`, `20-…`) for chronological order.
+
+**`rodina_dnes.json`** (or `rodina_dnes_<variant>.json` for one variant) adds the "Rodina dnes" chapter:
+
+```json
+{"veta": "Všechny cesty v této knize vedou až sem.",
+ "ja": {"n": "Petr Novák", "y": "* 1980", "partner": {"n": "Alena Nováková", "y": "* 1981"},
+        "deti": [{"n": "Ondřej Novák", "y": "* 2008", "deti": [{"n": "Ema Nováková", "y": "* 2030"}]}]},
+ "surodenci": [{"n": "Jana Malá", "y": "* 1983", "partner": {"n": "Karel Malý"}, "deti": []}]}
+```
+
+`ja` is the reader; `nazev` overrides the chapter title. Names and years only, never addresses. The data comes
+from the family, so **ask for it in Phase 1**: partners, children and their years for the user, their siblings
+and their parents' siblings. Show the user the tree and the sentence under the title before building.
 
 ## Writing biographies (helpers)
 
@@ -179,4 +204,5 @@ The inner margin is 24 mm. Check a proof of the first pages before printing seve
 3. Build the PDF outside the sandbox. Check that there's no page-number warning, the page count is even, and the
    chapters start on odd pages.
 4. Look at the cover, contents, map and two ancestor pages as images, e.g. `pdftoppm -r 50 -f 1 -l 12`.
-5. Give the PDF to the user. Don't publish it or upload it anywhere.
+5. If `zijici` is `"udaje"`, read every living person's entry: no street, house number or phone left.
+6. Give the PDF to the user. Don't publish it or upload it anywhere.

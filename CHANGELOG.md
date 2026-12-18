@@ -25,6 +25,11 @@ Prvá samostatná verzia, postavená na pôvodnom skille 0.12.3.
 - Pri založení projektu sa skopíruje aj `tools/ledger_recipe.json` a priečinok `templates/` (vlastné úpravy šablón sa pri
   aktualizácii neprepíšu).
 - `kniha_geo.py` vezme naraz viac súborov Natural Earth (rieky, európsky doplnok, hranice) v ľubovoľnom poradí.
+- Rodinná kniha: voľba `zijici` – žijúci príbuzní len s menom a rokom narodenia, alebo aj s údajmi (bez ulíc
+  a telefónov); Claude sa to pred zostavením opýta. Žijúci v režime „len meno“ majú teraz aj rok narodenia, ako
+  sľubuje text v knihe.
+- Rodinná kniha: voliteľné záverečné kapitoly „Rodina dnes“ (potomkovia a súrodenci čitateľa) a „Môj príbeh“
+  (linkované strany na vlastné spomienky).
 - Kontrola nových verzií, plugin a spätná väzba smerujú na tento repozitár (borisbosiak/rodokmen-skill).
 
 ## 0.12.3 – 9. 12. 2026

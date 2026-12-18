@@ -171,6 +171,12 @@ certainty goes into the sentence, and nothing is added that isn't in `osoby.py`.
 relatives, so keep them out of git and never publish them. In Claude Code on macOS, run the PDF step outside
 the sandbox. See `reference/kniha.md`.
 
+Before building, ask the user two things. First, how much to print about **living relatives** (`zijici`): only the
+name and birth year as on the web, or their facts too, without addresses or phone numbers. Second, whether to add
+the optional closing chapters "Rodina dnes" (the reader's descendants and siblings) and "Můj příběh" (lined pages for
+the reader's memories). "Rodina dnes" needs partners, children and years of the living family, so collect them in
+Phase 1 when a book is likely.
+
 ## 4. Feedback to the skill maintainer
 
 Keep upstream's mechanism: generic lessons go to `poznamky_pro_skill.md` with no family data. When the user wants
