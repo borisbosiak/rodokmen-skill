@@ -63,3 +63,61 @@ unlock, not by age or convenience.
   - keep the hypothesis out of the opening question;
   - pin down whose "grandma" is meant.
 - Family printed trees are good maps (`fam`). Verify the youngest baptisms first, in order.
+
+## 6. House-history letters (Slovakia)
+
+Drafts for `reference/dom-sk.md`. Fill the `<…>` fields, check the current address and fees (`[overiť]`), file
+the letter in `dopisy/`. The user sends it. Parcel numbers always with the **cadastral territory and its code**.
+
+### 6.1 District cadastral office (LV history, land book, deed collection)
+
+> **Okresný úrad `<okres>`, katastrálny odbor** `[overiť adresu]`
+>
+> Vec: Žiadosť o výpis z pozemkovej knihy a kópie listín – parcela `<č.>`, k. ú. `<názov>` (`<kód>`)
+>
+> Dobrý deň,
+> skúmam históriu domu súp. č. `<súpisné>` v obci `<obec>` (dnes parcela registra C `<č.>`, LV `<č.>`, k. ú.
+> `<názov>`). Prosím o:
+> 1. históriu vlastníctva k tejto parcele a k pôvodnej parcele (register E `<č.>`, ak je), vrátane čísla
+>    pozemnoknižnej vložky (PKV);
+> 2. kópiu (sken) PKV `<č., ak je známe>` – listy A, B a C;
+> 3. kópie listín zo zbierky listín, na základe ktorých sa vlastníctvo menilo, najmä z rokov `<od–do>`;
+> 4. ak existuje, spis ROEP k týmto parcelám.
+>
+> Ide o rodinný a historický výskum, nie o právny úkon. Prosím o oznámenie poplatku pred vyhotovením
+> (sadzobník `[overiť]`). Kópie stačia elektronicky.
+>
+> S pozdravom, `<meno, adresa, e-mail>`
+
+### 6.2 ÚAGK – Hungarian cadastral survey (map sheet, house-owner list)
+
+> **Ústredný archív geodézie a kartografie**, Geodetický a kartografický ústav Bratislava `[overiť adresu]`
+>
+> Vec: Kópie katastrálnej mapy a písomného operátu – k. ú. `<názov>` (`<kód>`), mapovanie `<rok, napr. 185x>`
+>
+> Dobrý deň,
+> prosím o informáciu, či máte pre k. ú. `<názov>` (historicky `<maďarský názov obce>`, stolica `<stolica>`):
+> 1. originálnu katastrálnu mapu (1 : 2880) – mapový list s parcelou/domom `<č. parcely z mapy alebo popis
+>    polohy>`;
+> 2. písomný operát: parcelný protokol a zoznam vlastníkov domov pre túto obec.
+>
+> Ak áno, prosím o cenu kópií (sken) alebo termín v bádateľni. Ide o rodinný výskum histórie domu.
+>
+> S pozdravom, `<…>`
+
+### 6.3 SNA / state archive – estate fond or confiscation files
+
+> **`<Slovenský národný archív | Štátny archív v … , pracovisko …>`** `[overiť adresu]`
+>
+> Vec: Bádateľská otázka – `<panstvo …>` / konfiškácia podľa nariadenia SNR č. 104/1945, obec `<obec>`
+>
+> Dobrý deň,
+> skúmam históriu domu `<súp. č. / parcela>` v obci `<obec>` (`<maďarský názov>`). Prosím o informáciu:
+> - či fond `<názov fondu, napr. panstvo … / Povereníctvo pôdohospodárstva a pozemkovej reformy 1945–1951>`
+>   obsahuje pre túto obec `<urbáre, súpisy domov, nájomné zoznamy | konfiškačné spisy, zoznamy
+>   konfiškovaného majetku>` za roky `<od–do>`;
+> - pod akými signatúrami / v ktorých škatuliach, a či je možné objednať skeny a za akú cenu.
+>
+> Hľadané osoby (ak sú známe): `<meno v dobovej podobe, rok>`.
+>
+> S pozdravom, `<…>`

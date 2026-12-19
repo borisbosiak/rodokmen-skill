@@ -5,7 +5,8 @@ description: >
   the former Kingdom of Hungary, Austria) and build a private family website. Use it when the user wants to
   start or continue a rodokmen or ancestor search; read, transcribe or verify a register entry (matrika,
   anyakönyv, Matrikel); find where a line goes next; plan archive requests; or work on the family story or web.
-  Triggers: "rodokmen", "předci / predkovia", "matriky", "FamilySearch", "who were the parents of".
+  Also traces the history of a house in Slovakia (owners, parcels, old maps). Triggers: "rodokmen",
+  "předci / predkovia", "matriky", "FamilySearch", "who were the parents of", "história domu", "kto býval v našom dome".
 ---
 
 # rodokmen v2
@@ -177,6 +178,16 @@ the optional closing chapters "Rodina dnes" (the reader's descendants and siblin
 the reader's memories). "Rodina dnes" needs partners, children and years of the living family, so collect them in
 Phase 1 when a book is likely.
 
+### 3.7 House history (Slovakia)
+
+When the user asks about a **house** (who built or owned it, who lived there, what stood there before), switch to
+house mode: `reference/dom-sk.md`. Anchor on the **parcel and its cadastral territory**, not the house number,
+which changed in 1784–90 and with later renumbering. Start with `tools/kataster_sk.py adresa "<ulica číslo, obec>"`
+(today's parcel, title-sheet number, old-map cut-outs, firms at the address), then draft one request to the district
+cadastral office for the land-book history (`reference/archive-requests.md` §6). Owners on today's title sheet and
+current residents are living people: keep their names in local notes only. Family members found in the house join
+the tree as usual; everyone else stays in the house timeline with a source.
+
 ## 4. Feedback to the skill maintainer
 
 Keep upstream's mechanism: generic lessons go to `poznamky_pro_skill.md` with no family data. When the user wants
@@ -197,7 +208,8 @@ original author: this fork is maintained separately.
 | `reference/sources-sk-hu.md` | FamilySearch Slovakia/Hungary, Slovakiana, Hungaricana, MNL, graves, military, emigration |
 | `reference/names-dates-hu.md` | Hungarian orthography, Latin/HU/SK/DE name equivalents, alias/vulgo/house names, month names, status terms |
 | `reference/search-validation.md` | False-empty checks, coverage tiers, positive controls |
-| `reference/archive-requests.md` | Retention rules, payoff ranking, request hygiene, interviews |
+| `reference/archive-requests.md` | Retention rules, payoff ranking, request hygiene, interviews, house-history letters (§6) |
+| `reference/dom-sk.md` | House history in Slovakia: parcel-anchored owner chain, house-number pitfalls, maps, `kataster_sk.py` |
 | `reference/kniha.md` | Printed family book: variants, texts, biography rules, translation, page-number mechanics, printing |
 | `reference/upstream-skill.md` | Upstream 0.12.3 SKILL.md (Czech), verbatim: phases, tone, record write-up details |
 | upstream `matriky.md`, `portaly.md`, `metodika.md`, `data.md`, `web.md`, `pribehy.md`, `instalace.md`, `soukromi.md` | unchanged |

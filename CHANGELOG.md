@@ -5,6 +5,16 @@ skillu [sarsonj/rodokmen-skill](https://github.com/sarsonj/rodokmen-skill) (po �
 
 Projekt založený staršou verziou Claude sám ponúkne aktualizovať (spozná to podľa súboru `VERZE`).
 
+## Pripravuje sa
+
+**Nové**
+- História domu na Slovensku: `reference/dom-sk.md` (reťaz vlastníkov po parcele, úskalia čísiel domov, mapy),
+  nástroj `tools/kataster_sk.py` (adresa → súpisné číslo, parcely registra C a E, list vlastníctva, firmy so
+  sídlom v dome, výrezy dnešného katastra a 3. vojenského mapovania) a vzory žiadostí v
+  `reference/archive-requests.md` §6. Nápad zo skillu vzoha/dejiny-domu-skill (MIT).
+- Nové pramene: nemecká tlač Horného Uhorska (DIFMOE), otvorené mapové služby ÚGKK, kópie katastrálnych máp
+  1904–13 na Hungaricane, historická ortofotomapa 1949–52 (len prezeranie).
+
 ## 1.0.0 – 16. 12. 2026
 
 Prvá samostatná verzia, postavená na pôvodnom skille 0.12.3.

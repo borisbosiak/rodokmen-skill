@@ -55,8 +55,12 @@ This complements upstream `portaly.md` (Czech archives, Matricula, ANNO, Krameri
 |---|---|
 | **DIKDA** (Slovak National Library full text) | Page numbers of surname mentions in village monographs. The texts are reading-room only, so make a "buy/borrow these books" list. |
 | Kramerius (CZ/SK) | Newspapers and books. The Slovak instance is sometimes unreachable. |
+| **DIFMOE** (kramerius.difmoe.eu, Kramerius 7, public) | German-language press of Upper Hungary: *Preßburger Zeitung* 1764–1929, *Kaschauer Zeitung* 1872–1914, *Karpathen-Post* 1880–1942. Announcements, sales, fires, obituaries. Check the terms before reusing images. |
 | Arcanum ADT | Free snippets only; 403 to automation. Civil announcements in local press are leads. |
 | Mapire, Hungaricana maps, Wikimedia Commons, Fortepan, Europeana | Maps and photos for the web. On a private site a licence isn't required, but **always add a source line**. |
+| **ÚGKK open map services** (CC BY 4.0) | Cadastral WMS (registers C and E), 3rd military survey revised 1920–34, orthophoto. Script: `tools/kataster_sk.py`. House history: `reference/dom-sk.md`. |
+| Hungaricana **S 76** cadastral map copies (1904–13) | About 800 Slovak villages, mostly Nyitra, Pozsony, Zemplén. Browser; publishing needs MNL permission. |
+| HOFM historical orthophoto 1949–52 (mapy.tuzvo.sk/hofm) | Viewer only; licensed, **no reuse on the public internet**. |
 | Public trees (FS Family Tree, Geni, MyHeritage) | `mh`; use only profiles that cite a source, then check that source |
 
 ## 6. Query packs

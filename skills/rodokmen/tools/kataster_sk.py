@@ -1,0 +1,295 @@
+#!/usr/bin/env python3
+"""Dom na Slovensku: adresa -> súpisné číslo, poloha, parcely registra C a E, firmy na adrese, staré mapy.
+
+Dejiny domu sa na Slovensku sledujú po PARCELE, nie po čísle domu (reference/dom-sk.md). Nástroj nájde
+dnešnú parcelu a list vlastníctva (LV) k adrese a k nej odkazy na staré mapy. Mená vlastníkov nevracia
+(otvorené služby ich nemajú) – LV si pozri na katasterportal.sk a mená žijúcich nikdy nedávaj na web.
+
+  python3 -I tools/kataster_sk.py adresa "Hlavná 120, Obec A"                         -> poloha, súp. č., parcely C/E
+  python3 -I tools/kataster_sk.py bod 48.1000 18.2000                             -> parcely C/E v bode (WGS84)
+  python3 -I tools/kataster_sk.py firmy "Obec A" "Hlavná" [číslo] [--aj-osoby]
+                                                                                  -> firmy a spolky so sídlom na adrese
+  python3 -I tools/kataster_sk.py mapa 48.1000 18.2000 [--uloz priečinok] [--m 250]
+                                                                                  -> výrez: dnešný kataster a 3. vojenské
+                                                                                     mapovanie (revízia 1920–34)
+  Prepínač --json vypíše surové údaje (pre data/domy.py alebo ďalší skript).
+
+Zdroje (licencia):
+  - poloha a súpisné/orientačné číslo: OpenStreetMap Nominatim (ODbL; 1 dotaz/s, žiadne hromadné dopyty).
+    Adresné body ZBGIS (RA_Adresne_body) sú presnejšie, ale skriptu vracajú stránku „veľký počet dopytov“ / 503 –
+    nástroj ich nepoužíva; súp. č. over v mapovom klientovi ZBGIS v prehliadači.
+  - parcely: ÚGKK SR, WMS katastra kn_wms_norm (register C) a uo_wms_norm (register E), CC BY 4.0.
+  - firmy: Register právnických osôb ŠÚ SR, api.statistics.sk/rpo/v1 (CC BY 4.0). Živnostníkov a SHR
+    (fyzické osoby, často žijúce) nástroj skryje; --aj-osoby ich ukáže len na tvoje lokálne poznámky.
+  - staré mapy: ÚGKK SR, 3. vojenské mapovanie (HM_III_VM), CC BY 4.0. Na web pridaj riadok o zdroji.
+Všetky dopyty idú cez brzdu slusne.py (pri 403/429/503 sa web zastaví a nástroj skončí kódom 3).
+"""
+import json, os, re, sys, urllib.parse, urllib.request
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import slusne  # noqa: E402 – brzda proti zablokování archivem (společný limit dotazů, tools/slusne.py)
+
+for _s in (sys.stdout, sys.stderr):
+    if hasattr(_s, "reconfigure"):
+        _s.reconfigure(encoding="utf-8", errors="replace")
+
+UA = "rodokmen-skill/1.0 (genealogy research; github.com/borisbosiak/rodokmen-skill)"
+NOMINATIM = "https://nominatim.openstreetmap.org/search"
+WMS_C = "https://kataster.skgeodesy.sk/eskn/services/NR/kn_wms_norm/MapServer/WmsServer"
+WMS_E = "https://kataster.skgeodesy.sk/eskn/services/NR/uo_wms_norm/MapServer/WmsServer"
+WMS_HM3 = "https://zbgisws.skgeodesy.sk/hm_III_vm/service.svc/get"
+RPO = "https://api.statistics.sk/rpo/v1/search"
+OSOBY = re.compile(r"živnost|SHR|samostatne hospodáriac", re.I)   # registre fyzických osôb
+
+
+class Chyba(Exception):
+    pass
+
+
+def _get(url, params, prijmi_json=True):
+    u = url + "?" + urllib.parse.urlencode(params)
+    req = urllib.request.Request(u, headers={"User-Agent": UA, "Accept-Language": "sk"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        telo = r.read()
+        typ = r.headers.get("Content-Type", "")
+    if not prijmi_json:
+        return telo, typ
+    if "html" in typ or telo.lstrip()[:1] == b"<":
+        raise Chyba(f"{urllib.parse.urlsplit(url).hostname} vrátil HTML namiesto dát (preťaženie alebo blokovanie). "
+                    "Neopakuj to hneď; skús neskôr alebo v prehliadači.")
+    return json.loads(telo)
+
+
+# ---------- adresa ----------
+
+def rozdel_adresu(text):
+    """'Ulica 12, Obec' -> (ulica s číslom, obec). Bez čiarky: celý text ako voľný dopyt."""
+    casti = [c.strip() for c in text.split(",") if c.strip()]
+    if len(casti) >= 2:
+        return casti[0], casti[-1]
+    return None, text.strip()
+
+
+def presun_cislo(ulica):
+    """Nominatim chce číslo pred ulicou: 'Školská 4' -> '4 Školská'."""
+    m = re.match(r"^(.*?)\s+(\d+[A-Za-z]?(?:/\d+[A-Za-z]?)?)$", ulica or "")
+    return f"{m.group(2)} {m.group(1)}" if m else ulica
+
+
+def cisla(house_number):
+    """OSM 'súpisné/orientačné' ('1780/11') -> (súpisné, orientačné); samotné číslo je nejasné."""
+    if not house_number:
+        return None, None
+    if "/" in house_number:
+        s, o = house_number.split("/", 1)
+        return s.strip(), o.strip()
+    return None, house_number.strip()
+
+
+def geokoduj(text):
+    ulica, obec = rozdel_adresu(text)
+    p = {"format": "jsonv2", "addressdetails": 1, "extratags": 1, "limit": 3, "countrycodes": "sk"}
+    if ulica:
+        p.update(street=presun_cislo(ulica), city=obec)
+    else:
+        p["q"] = obec
+    vysl = _get(NOMINATIM, p)
+    out = []
+    for x in vysl:
+        a = x.get("address", {})
+        et = x.get("extratags") or {}
+        sup, ori = cisla(a.get("house_number"))
+        out.append({
+            "lat": float(x["lat"]), "lon": float(x["lon"]), "nazov": x.get("display_name"),
+            "supisne": et.get("addr:conscriptionnumber") or sup,
+            "orientacne": et.get("addr:streetnumber") or ori,
+            "obec": a.get("city") or a.get("town") or a.get("village"),
+            "ulica": a.get("road") or a.get("square") or a.get("place"),
+        })
+    return out
+
+
+# ---------- parcely ----------
+
+def _bbox(lat, lon, d=0.00025):
+    return f"{lat - d},{lon - d},{lat + d},{lon + d}"   # WMS 1.3.0 + EPSG:4326 = poradie lat,lon
+
+
+def _hodnota(v):
+    return None if v in (None, "", "Null", "null") else v
+
+
+def parcely(lat, lon):
+    vysl = []
+    for url, vrstvy, reg in ((WMS_C, "5", "C"), (WMS_E, "0", "E")):
+        d = _get(url, {
+            "SERVICE": "WMS", "VERSION": "1.3.0", "REQUEST": "GetFeatureInfo", "LAYERS": vrstvy,
+            "QUERY_LAYERS": vrstvy, "STYLES": "", "CRS": "EPSG:4326", "BBOX": _bbox(lat, lon),
+            "WIDTH": 101, "HEIGHT": 101, "I": 50, "J": 50,
+            "INFO_FORMAT": "application/geo+json", "FEATURE_COUNT": 3})
+        for f in d.get("features", []):
+            pr = f.get("properties", {})
+            cislo = next((v for k, v in pr.items() if k.startswith("Číslo parcely")), None)
+            vysl.append({
+                "register": reg, "parcela": cislo,
+                "ku": pr.get("Názov katastrálneho územia"), "ku_kod": pr.get("Kód katastrálneho územia"),
+                "lv": _hodnota(pr.get("Číslo listu vlastníctva")), "vymera_m2": pr.get("Výmera SPI v m2"),
+                "druh": pr.get("Názov druhu pozemku"), "vyuzitie": pr.get("Názov spôsobu využívania pozemku"),
+            })
+    return vysl
+
+
+# ---------- firmy (RPO) ----------
+
+def _platne(polozky):
+    return polozky[-1]["value"] if polozky else ""
+
+
+def firmy(obec, ulica, cislo=None, aj_osoby=False):
+    d = _get(RPO, {"addressMunicipality": obec, "addressStreet": ulica})
+    out, skryte = [], 0
+    for r in d.get("results", []):
+        register = (((r.get("sourceRegister") or {}).get("value") or {}).get("value")) or ""
+        if OSOBY.search(register) and not aj_osoby:
+            skryte += 1
+            continue
+        adr = [a for a in r.get("addresses", []) if (a.get("street") or "").casefold() == ulica.casefold()]
+        if cislo:
+            adr = [a for a in adr if _sedi_cislo(cislo, a)]
+            if not adr:
+                continue
+        out.append({
+            "nazov": _platne(r.get("fullNames", [])),
+            "nazvy": [n["value"] for n in r.get("fullNames", [])],
+            "ico": _platne(r.get("identifiers", [])),
+            "register": register, "vznik": r.get("establishment"), "zanik": r.get("termination"),
+            "adresy": [{"cislo": a.get("buildingNumber"), "supisne": a.get("regNumber") or None,
+                        "od": a.get("validFrom"), "do": a.get("validTo")} for a in adr],
+        })
+    out.sort(key=lambda f: min((a["od"] or "9999") for a in f["adresy"]) if f["adresy"] else "9999")
+    return out, skryte
+
+
+def _sedi_cislo(cislo, a):
+    cislo = str(cislo).strip()
+    bn = str(a.get("buildingNumber") or "")
+    kusy = [k.strip() for k in bn.split("/")]
+    return cislo in kusy or cislo == str(a.get("regNumber") or "")
+
+
+# ---------- staré mapy ----------
+
+def mapa_url(sluzba, vrstvy, lat, lon, m=150, px=1000):
+    d_lat = m / 111320.0
+    d_lon = m / (111320.0 * max(0.2, abs(__import__("math").cos(lat * 3.14159265 / 180))))
+    return sluzba + "?" + urllib.parse.urlencode({
+        "SERVICE": "WMS", "VERSION": "1.3.0", "REQUEST": "GetMap", "LAYERS": vrstvy, "STYLES": "",
+        "CRS": "EPSG:4326", "BBOX": f"{lat - d_lat},{lon - d_lon},{lat + d_lat},{lon + d_lon}",
+        "WIDTH": px, "HEIGHT": px, "FORMAT": "image/png", "TRANSPARENT": "TRUE"})
+
+
+def mapy(lat, lon, m=150):
+    return {
+        "kataster_C": mapa_url(WMS_C, "5,10", lat, lon, m),
+        "kataster_E": mapa_url(WMS_E, "0,2", lat, lon, m),
+        "hm3_1920_34": mapa_url(WMS_HM3, "1", lat, lon, m),
+    }
+
+
+def uloz_mapy(lat, lon, priecinok, m=150):
+    os.makedirs(priecinok, exist_ok=True)
+    ulozene = []
+    for meno, url in mapy(lat, lon, m).items():
+        telo, typ = _get(url.split("?")[0], dict(urllib.parse.parse_qsl(url.split("?", 1)[1], keep_blank_values=True)), prijmi_json=False)
+        if not typ.startswith("image/") or telo[:4] != b"\x89PNG":
+            raise Chyba(f"{meno}: služba nevrátila PNG ({typ}). Neopakuj to hneď.")
+        cesta = os.path.join(priecinok, f"{meno}_{lat:.5f}_{lon:.5f}.png")
+        with open(cesta, "wb") as f:
+            f.write(telo)
+        ulozene.append(cesta)
+    return ulozene
+
+
+# ---------- výpis ----------
+
+def vypis_parcely(ps):
+    if not ps:
+        print("  (v bode nie je žiadna parcela – posuň bod na stred budovy)")
+    for p in ps:
+        print(f"  register {p['register']}: parcela {p['parcela']}, k. ú. {p['ku']} ({p['ku_kod']}), LV {p['lv']}, "
+              f"{p['vymera_m2']} m²" + (f", {p['druh']}" if p.get("druh") else "")
+              + (f" – {p['vyuzitie']}" if p.get("vyuzitie") else ""))
+
+
+def main(argv):
+    if not argv or argv[0] in ("-h", "--help"):
+        sys.exit(__doc__)
+    ako_json = "--json" in argv
+    argv = [a for a in argv if a != "--json"]
+    prikaz, args = argv[0], argv[1:]
+
+    def volba(meno, pred=None):
+        if meno in args:
+            i = args.index(meno)
+            hodnota = args[i + 1] if i + 1 < len(args) else None
+            del args[i:i + 2]
+            return hodnota
+        return pred
+
+    try:
+        if prikaz == "adresa" and args:
+            body = geokoduj(" ".join(args))
+            if not body:
+                sys.exit("Adresu OpenStreetMap nepozná. Skús „Ulica číslo, Obec“, alebo nájdi bod v mapovom klientovi "
+                         "ZBGIS a spusti: kataster_sk.py bod LAT LON")
+            b = body[0]
+            ps = parcely(b["lat"], b["lon"])
+            if ako_json:
+                print(json.dumps({"adresa": b, "dalsie": body[1:], "parcely": ps, "mapy": mapy(b["lat"], b["lon"])},
+                                 ensure_ascii=False, indent=1))
+                return
+            print(f"{b['nazov']}\n  poloha {b['lat']:.6f}, {b['lon']:.6f}")
+            print(f"  súpisné číslo: {b['supisne'] or '? (OSM ho nemá – over v ZBGIS)'}; orientačné: {b['orientacne'] or '-'}")
+            vypis_parcely(ps)
+            print("Ďalej: LV a parcelu otvor na katasterportal.sk (mená vlastníkov len do lokálnych poznámok);\n"
+                  "       parcelu hľadaj v pozemkovej knihe a na mape 1850-tych rokov (reference/dom-sk.md).")
+        elif prikaz == "bod" and len(args) >= 2:
+            lat, lon = float(args[0]), float(args[1])
+            ps = parcely(lat, lon)
+            if ako_json:
+                print(json.dumps(ps, ensure_ascii=False, indent=1))
+            else:
+                vypis_parcely(ps)
+        elif prikaz == "firmy" and len(args) >= 2:
+            aj_osoby = "--aj-osoby" in args
+            args = [a for a in args if a != "--aj-osoby"]
+            fs, skryte = firmy(args[0], args[1], args[2] if len(args) > 2 else None, aj_osoby)
+            if ako_json:
+                print(json.dumps({"firmy": fs, "skryte_fyzicke_osoby": skryte}, ensure_ascii=False, indent=1))
+                return
+            for f in fs:
+                adr = "; ".join(f"č. {a['cislo']}" + (f" (súp. {a['supisne']})" if a['supisne'] else "")
+                                + f" {a['od'] or '?'}–{a['do'] or ''}" for a in f["adresy"])
+                print(f"- {f['nazov']} (IČO {f['ico']}, {f['register']}; vznik {f['vznik'] or '?'}"
+                      + (f", zánik {f['zanik']}" if f['zanik'] else "") + f")\n    {adr}")
+                if len(f["nazvy"]) > 1:
+                    print("    predtým: " + " → ".join(f["nazvy"][:-1]))
+            print(f"{len(fs)} záznamov" + (f"; {skryte} živnostníkov/SHR skrytých (fyzické osoby)" if skryte else "")
+                  + ". Zdroj: RPO ŠÚ SR, CC BY 4.0. API vracia najviac ~40 výsledkov na ulicu.")
+        elif prikaz == "mapa" and len(args) >= 2:
+            priecinok = volba("--uloz")
+            m = float(volba("--m", 250))
+            lat, lon = float(args[0]), float(args[1])
+            if priecinok:
+                for c in uloz_mapy(lat, lon, priecinok, m):
+                    print(c)
+                print("Zdroj: ÚGKK SR (kataster, 3. vojenské mapovanie), CC BY 4.0 – uveď na webe.")
+            else:
+                for k, v in mapy(lat, lon, m).items():
+                    print(f"{k}: {v}")
+        else:
+            sys.exit(__doc__)
+    except Chyba as e:
+        sys.exit(f"Chyba: {e}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
