@@ -118,6 +118,7 @@ Výsledok: `~/.claude/skills/rodokmen/SKILL.md`. Potom Claude Code reštartujte.
 | 3. Príbehy | doplníte rodinné historky, schválite texty | zbiera zaujímavosti, napíše príbeh rodu |
 | 4. Web | pozeráte a hovoríte, čo upraviť | stavia web a ukazuje náhľad |
 | 5. Kniha | vyberiete, pre koho a v akom jazyku | pripraví texty, vy ich schválite, urobí PDF na tlač |
+| Kedykoľvek: dom | poviete adresu domu | nájde parcelu a staré mapy, pripraví žiadosti na kataster a do archívov |
 
 Matriky sú verejne prístupné len do určitého dátumu: narodenia staršie ako 100 rokov, sobáše 75 a úmrtia 30 rokov.
 O mladšie údaje sa žiada na matričnom úrade. Claude vám povie, kedy je to potrebné.
@@ -126,8 +127,8 @@ O mladšie údaje sa žiada na matričnom úrade. Claude vám povie, kedy je to 
 ```
 skills/rodokmen/
   SKILL.md           návod pre Clauda (fázy, pravidlá)
-  reference/         podrobné návody: pramene, čítanie matrík, overovanie, mená a dátumy, web, kniha, súkromie
-  tools/             nástroje v Pythone (archívy, výrezy, kontrola dát, web, evidencia prehľadaného, kniha)
+  reference/         podrobné návody: pramene, čítanie matrík, overovanie, mená a dátumy, história domu, web, kniha, súkromie
+  tools/             nástroje v Pythone (archívy, výrezy, kontrola dát, web, evidencia prehľadaného, kataster a staré mapy, kniha)
   templates/         šablóny pre dlhý výskum (hypotézy, zadanie pre pomocníka, odovzdanie práce)
   template/          šablóna projektu: prázdne dáta, ukážková rodina, web (Astro)
 .claude-plugin/      inštalácia ako plugin

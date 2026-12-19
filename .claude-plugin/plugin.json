@@ -1,7 +1,7 @@
 {
   "name": "rodokmen",
-  "version": "1.0.0",
-  "description": "Rodokmeň zo slovenských, uhorských a českých matrík, rodinný web a kniha na tlač – sprievodca pre začiatočníkov. Založené na sarsonj/rodokmen-skill.",
+  "version": "1.1.0",
+  "description": "Rodokmeň zo slovenských, uhorských a českých matrík, história domu, rodinný web a kniha na tlač – sprievodca pre začiatočníkov. Založené na sarsonj/rodokmen-skill.",
   "author": {
     "name": "borisbosiak (úpravy); pôvodný skill Jindřich Šaršon"
   },

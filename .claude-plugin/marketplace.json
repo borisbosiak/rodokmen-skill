@@ -1,6 +1,6 @@
 {
   "name": "rodokmen-skill",
-  "description": "Skill pre Claude Code: rodokmeň zo slovenských a uhorských matrík, rodinný web a kniha na tlač.",
+  "description": "Skill pre Claude Code: rodokmeň zo slovenských a uhorských matrík, história domu, rodinný web a kniha na tlač.",
   "owner": {
     "name": "borisbosiak"
   },
@@ -8,7 +8,7 @@
     {
       "name": "rodokmen",
       "source": "./",
-      "description": "Rodokmeň zo slovenských, uhorských a českých matrík, rodinný web a kniha na tlač – sprievodca pre začiatočníkov. Založené na sarsonj/rodokmen-skill."
+      "description": "Rodokmeň zo slovenských, uhorských a českých matrík, história domu, rodinný web a kniha na tlač – sprievodca pre začiatočníkov. Založené na sarsonj/rodokmen-skill."
     }
   ]
 }

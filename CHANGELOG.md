@@ -5,7 +5,7 @@ skillu [sarsonj/rodokmen-skill](https://github.com/sarsonj/rodokmen-skill) (po �
 
 Projekt založený staršou verziou Claude sám ponúkne aktualizovať (spozná to podľa súboru `VERZE`).
 
-## Pripravuje sa
+## 1.1.0 – 19. 12. 2026
 
 **Nové**
 - História domu na Slovensku: `reference/dom-sk.md` (reťaz vlastníkov po parcele, úskalia čísiel domov, mapy),
