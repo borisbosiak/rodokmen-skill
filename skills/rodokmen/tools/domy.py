@@ -29,7 +29,10 @@ STAVY = {"doc": "doloženo pramenem", "lit": "z literatury", "prob": "pravděpod
          "fam": "údaj od rodiny",
          "mh": "jen z cizího rodokmenu", "unk": "neznámé"}
 POLE_DOMU = {"nazev", "adresa", "obec", "druh", "st", "popis", "lat", "lon", "parcela", "cisla", "udalosti",
-             "drzitele", "obyvatele", "mapy", "note", "r", "poradi"}
+             "drzitele", "obyvatele", "mapy", "note", "r", "poradi", "existencia"}
+# Stojí dům dodnes? (reference/dom-sk.md §4a) – stav a jeho popis na webu
+EXISTENCIA = {"stoji": "stojí dodnes", "asi_stoji": "pravděpodobně stojí", "nahradeny": "na jeho místě stojí jiná stavba",
+              "zaniknuty": "zanikl", "nezname": "nevíme"}
 OBRAZKY = (".png", ".jpg", ".jpeg", ".webp")
 
 
@@ -108,6 +111,16 @@ def kontrola(D, P=None, zaznamy=None, mapy_dir=MAPY):
             chyby.append(f"{kde}: chybí adresa i název – na webu by neměl nadpis")
         if h.get("st", "unk") not in STAVY:
             chyby.append(f"{kde}: neznámý stav st=„{h.get('st')}“ (doc/lit/prob/fam/mh/unk)")
+        ex = h.get("existencia")
+        if ex is not None:
+            stav = ex if isinstance(ex, str) else ex.get("stav") if isinstance(ex, dict) else None
+            if stav not in EXISTENCIA:
+                chyby.append(f"{kde}: existencia – stav „{stav}“ neznám ({'/'.join(EXISTENCIA)})")
+            elif stav not in ("nezname",) and not (isinstance(ex, dict) and ex.get("dokaz")):
+                chyby.append(f"{kde}: existencia „{stav}“ bez dokladu – doplň dokaz=\"…\" (mapa, katastr, ortofoto)")
+            for r in (ex.get("r", []) if isinstance(ex, dict) and zaznamy is not None else []):
+                if r not in zaznamy:
+                    chyby.append(f"{kde}: existencia cituje zápis „{r}“, který v data/zaznamy.json není")
         if (h.get("lat") is None) != (h.get("lon") is None):
             chyby.append(f"{kde}: lat a lon patří k sobě")
         for pole in ("cisla", "udalosti", "drzitele", "obyvatele", "mapy"):
@@ -256,14 +269,19 @@ def pro_web(D, slugs=None, zaznamy=None, stavy=STAVY, P=None):
         vse = list(dict.fromkeys(zap(h.get("r", [])) + [r for e in drz + oby for r in e["records"]]
                                  + [r for e in osa for r in e["records"]]))
         lide = list(dict.fromkeys(x["person"] for x in drz + oby if x["person"]))
+        ex = h.get("existencia")
+        ex = {"stav": ex} if isinstance(ex, str) else ex if isinstance(ex, dict) else None
+        existence = (dict(state=ex.get("stav"), label=EXISTENCIA.get(ex.get("stav"), ""), evidence=ex.get("dokaz", ""),
+                          checked=str(ex.get("datum", "")), records=zap(ex.get("r", [])))
+                     if ex and ex.get("stav") in EXISTENCIA else None)
         domy[s] = dict(slug=s, key=str(klic), title=h.get("adresa") or h.get("nazev"), name=h.get("nazev", ""),
                        address=h.get("adresa", ""), village=h.get("obec", ""), kind=h.get("druh", ""),
                        st=h.get("st", "unk"), status=stavy.get(h.get("st", "unk"), ""), desc=h.get("popis", ""),
                        note=h.get("note", ""), lat=h.get("lat"), lon=h.get("lon"), parcel=h.get("parcela", ""),
                        numbers=[dict(when=c[0], num=c[1]) for c in _seznam(h, "cisla")
                                 if isinstance(c, (tuple, list)) and len(c) == 2],
-                       owners=drz, residents=oby, events=osa, bars=pruhy(h, slugs), maps=mapy,
-                       records=vse, people=lide)
+                       owners=drz, residents=oby, events=osa, bars=pruhy(h, slugs), maps=mapy, existence=existence,
+                       records=list(dict.fromkeys(vse + (existence["records"] if existence else []))), people=lide)
     return domy
 
 
@@ -308,7 +326,8 @@ def prikaz_prehled(D):
         print(f"{klic}: {h.get('adresa') or h.get('nazev')}" + (f" – {h['nazev']}" if h.get("adresa") and h.get("nazev") else "")
               + (f" ({h['druh']})" if h.get("druh") else ""))
         print(f"   držitelé {len(_seznam(h, 'drzitele'))}, obyvatelé {len(_seznam(h, 'obyvatele'))}, "
-              f"události {len(_seznam(h, 'udalosti'))}, mapy {len(_seznam(h, 'mapy'))}"
+              f"události {len(_seznam(h, 'udalosti'))}, mapy {len(_seznam(h, 'mapy'))}, "
+              f"dnes: {EXISTENCIA.get((h.get('existencia') or {}).get('stav') if isinstance(h.get('existencia'), dict) else h.get('existencia'), 'neověřeno')}"
               + ("" if h.get("lat") is not None else ", BEZ POLOHY"))
 
 
@@ -316,6 +335,7 @@ NAZVY_MAP = {
     "hm3_1920_34": ("1920–1934", "3. vojenské mapování (revize 1920–1934)"),
     "kataster_E": ("dnes", "Katastrální mapa, register E (původní parcely)"),
     "kataster_C": ("dnes", "Katastrální mapa, register C (dnešní parcely)"),
+    "ortofoto_dnes": ("dnes", "Ortofotomapa (letecký snímek)"),
 }
 
 

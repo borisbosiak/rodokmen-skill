@@ -87,6 +87,21 @@ ok("pro_web: domy osob", d.domy_osob(web)["milan-novak-1760"][0]["roles"] == ["d
 web2 = d.pro_web(DOBRY, slugs, set())
 ok("pro_web: neznámé zápisy vynechá", web2["obec-a-120"]["records"] == [] and web2["obec-a-120"]["owners"][0]["records"] == [])
 
+# ---------- stojí dům dodnes? ----------
+EX = {"d": dict(adresa="Obec A č. 45", existencia=dict(stav="stoji", dokaz="Obrys na mapě 1920–34 = dnešní budova.",
+                                                       datum="2026-12", r=["zap_1"]))}
+ok("existencia: dobrá bez chyb", d.kontrola(EX, {}, {"zap_1"}, mapy_dir=None) == [], d.kontrola(EX, {}, {"zap_1"}, None))
+for co, ex, hledej in (("neznámý stav", dict(stav="mozno"), "neznám"), ("bez dokladu", dict(stav="zaniknuty"), "bez dokladu"),
+                       ("neznámý zápis", dict(stav="stoji", dokaz="x", r=["nic"]), "„nic“")):
+    ch = "\n".join(d.kontrola({"d": dict(adresa="x", existencia=ex)}, {}, {"zap_1"}, None))
+    ok(f"existencia: kontrola hlásí {co}", hledej in ch, ch)
+ok("existencia: „nezname“ bez dokladu je v pořádku", d.kontrola({"d": dict(adresa="x", existencia="nezname")}, {}, set(), None) == [])
+w = d.pro_web(EX, {}, {"zap_1"})["d"]
+ok("existencia: na web stav, popis, doklad, datum", w["existence"] == dict(state="stoji", label="stojí dodnes",
+   evidence="Obrys na mapě 1920–34 = dnešní budova.", checked="2026-12", records=["zap_1"]), w["existence"])
+ok("existencia: zápis i mezi zápisy domu", "zap_1" in w["records"])
+ok("existencia: bez pole None", d.pro_web({"d": dict(adresa="x")})["d"]["existence"] is None)
+
 # ---------- export ukázkového projektu ----------
 tmp = tempfile.mkdtemp(prefix="domy_test_")
 projekt = os.path.join(tmp, "projekt")
@@ -111,6 +126,8 @@ ok("site.json: osa začíná 1761", kov["events"][0]["year"] == "asi 1761", kov[
 ok("site.json: osoba ví o domu", site["people"]["jan-novak-1890"].get("houses", [{}])[0].get("house") == "holice-112")
 ok("site.json: osoba bez domu má prázdný seznam", site["people"][site["root"]]["houses"] == [])
 ok("site.json: zápis ví o domu", any("holice-112" in x.get("houses", []) for x in site["records"]))
+ok("site.json: kovárna stojí, statek nahrazen", kov.get("existence", {}).get("state") == "stoji"
+   and site["houses"]["holice-41"].get("existence", {}).get("state") == "nahradeny")
 ok("web/public/mapy", sorted(os.listdir(os.path.join(projekt, "web", "public", "mapy"))) == ["holice-112_dnes.png", "holice-112_stara.png"])
 
 # projekt bez data/domy.py: web beze změny, žádné domy

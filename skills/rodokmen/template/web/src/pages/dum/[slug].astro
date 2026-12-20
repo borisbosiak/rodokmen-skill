@@ -25,6 +25,11 @@ const recs = h.records.filter((r) => records[r]).sort((a, b) => dateKey(records[
     <span class={`chip ${statusClass(h.st)}`}>{h.status}</span>
   </div>
   {h.desc && <p class="lead">{h.desc}</p>}
+  {h.existence && (
+    <p class={`exist exist-${h.existence.state}`}><strong>Stojí dům dodnes?</strong> {h.existence.label[0].toUpperCase() + h.existence.label.slice(1)}.
+      {h.existence.evidence && <> {h.existence.evidence}</>}
+      {h.existence.checked && <span class="muted small"> (ověřeno {h.existence.checked})</span>}<RecLinks ids={h.existence.records} /></p>
+  )}
   {h.note && <p class="note">{h.note}</p>}
 
   {h.numbers.length > 0 && (

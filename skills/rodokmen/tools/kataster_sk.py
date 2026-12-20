@@ -10,8 +10,14 @@ dnešnú parcelu a list vlastníctva (LV) k adrese a k nej odkazy na staré mapy
   python3 -I tools/kataster_sk.py firmy "Obec A" "Hlavná" [číslo] [--aj-osoby]
                                                                                   -> firmy a spolky so sídlom na adrese
   python3 -I tools/kataster_sk.py mapa 48.1000 18.2000 [--uloz priečinok] [--m 250]
-                                                                                  -> výrez: dnešný kataster a 3. vojenské
-                                                                                     mapovanie (revízia 1920–34)
+                                                                                  -> výrez: dnešný kataster, 3. vojenské
+                                                                                     mapovanie (revízia 1920–34) a dnešná
+                                                                                     ortofotomapa, všetko v tom istom výreze
+  python3 -I tools/kataster_sk.py supisne "Obec A" 45                            -> budova so súpisným číslom 45 dnes:
+                                                                                     poloha, parcela, stojí na nej budova?
+  python3 -I tools/kataster_sk.py ortofoto 48.1000 18.2000 [--uloz priečinok] [--m 250]
+                                                                                  -> dnešná ortofotomapa + odkaz na
+                                                                                     historickú (1949, len prezeranie)
   Prepínač --json vypíše surové údaje (pre data/domy.py alebo ďalší skript).
 
 Zdroje (licencia):
@@ -22,9 +28,13 @@ Zdroje (licencia):
   - firmy: Register právnických osôb ŠÚ SR, api.statistics.sk/rpo/v1 (CC BY 4.0). Živnostníkov a SHR
     (fyzické osoby, často žijúce) nástroj skryje; --aj-osoby ich ukáže len na tvoje lokálne poznámky.
   - staré mapy: ÚGKK SR, 3. vojenské mapovanie (HM_III_VM), CC BY 4.0. Na web pridaj riadok o zdroji.
+  - súpisné číslo: OpenStreetMap cez Overpass API (addr:conscriptionnumber, ODbL), pri preťažení Nominatim.
+    Vracia len budovu a parcelu, nikdy vlastníkov. Pôvodné číslo mohlo byť prečíslované – over na mape (dom-sk.md §4a).
+  - ortofotomapa dnes: ÚGKK SR / GKÚ, ZBGIS WMS Ortofoto, CC BY 4.0. Historická ortofotomapa 1949 (portál TUZVO,
+    licencia GEODIS) je len na prezeranie – nástroj dá odkaz, nič z nej nesťahuje ani nedáva na web.
 Všetky dopyty idú cez brzdu slusne.py (pri 403/429/503 sa web zastaví a nástroj skončí kódom 3).
 """
-import json, os, re, sys, urllib.parse, urllib.request
+import json, os, re, sys, urllib.error, urllib.parse, urllib.request
 import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import slusne  # noqa: E402 – brzda proti zablokování archivem (společný limit dotazů, tools/slusne.py)
 
 for _s in (sys.stdout, sys.stderr):
@@ -37,6 +47,10 @@ WMS_C = "https://kataster.skgeodesy.sk/eskn/services/NR/kn_wms_norm/MapServer/Wm
 WMS_E = "https://kataster.skgeodesy.sk/eskn/services/NR/uo_wms_norm/MapServer/WmsServer"
 WMS_HM3 = "https://zbgisws.skgeodesy.sk/hm_III_vm/service.svc/get"
 RPO = "https://api.statistics.sk/rpo/v1/search"
+OVERPASS = "https://overpass-api.de/api/interpreter"
+WMS_ORTO = "https://zbgisws.skgeodesy.sk/zbgis_ortofoto_wms/service.svc/get"
+HOFM_PREHLIADAC = "https://gis.tuzvo.sk/?page_id=1226"   # historická ortofotomapa 1949 – len prezeranie (licencia)
+BUDOVA = re.compile(r"postavená budova|budov", re.I)
 OSOBY = re.compile(r"živnost|SHR|samostatne hospodáriac", re.I)   # registre fyzických osôb
 
 
@@ -137,6 +151,78 @@ def parcely(lat, lon):
     return vysl
 
 
+def stoji_budova(ps):
+    """True, keď na niektorej parcele registra C dnes stojí budova (spôsob využívania), None, keď to nevieme."""
+    c = [p for p in ps if p.get("register") == "C"]
+    if not c:
+        return None
+    return any(BUDOVA.search(str(p.get("vyuzitie") or "")) or "Zastavan" in str(p.get("druh") or "") for p in c)
+
+
+# ---------- súpisné číslo ----------
+
+def _cislo_ok(cislo):
+    c = str(cislo).strip()
+    if not re.fullmatch(r"\d{1,5}[a-zA-Z]?", c):
+        raise Chyba(f"súpisné číslo „{cislo}“ – čakám číslo, napr. 45 alebo 45a")
+    return c
+
+
+def _z_overpass(obec, cislo):
+    o = obec.replace("\\", "").replace('"', "")
+    q = (f'[out:json][timeout:25];area["boundary"="administrative"]["name"="{o}"]->.a;'
+         f'(nwr(area.a)["addr:conscriptionnumber"="{cislo}"];'
+         f'nwr(area.a)["addr:housenumber"~"^{cislo}(/|$)"][!"addr:conscriptionnumber"];);out center tags 20;')
+    try:
+        d = _get(OVERPASS, {"data": q})
+    except urllib.error.HTTPError as e:
+        if e.code in (502, 504):
+            raise Chyba("Overpass API je preťažené (HTTP %d)" % e.code)
+        raise
+    out = []
+    for e in d.get("elements", []):
+        t = e.get("tags", {})
+        pol = e.get("center") or {"lat": e.get("lat"), "lon": e.get("lon")}
+        if pol.get("lat") is None:
+            continue
+        sup, ori = cisla(t.get("addr:housenumber"))
+        out.append({"lat": float(pol["lat"]), "lon": float(pol["lon"]),
+                    "supisne": t.get("addr:conscriptionnumber") or sup or t.get("addr:housenumber"),
+                    "orientacne": t.get("addr:streetnumber") or ori,
+                    "ulica": t.get("addr:street") or t.get("addr:place"), "obec": t.get("addr:city") or obec,
+                    "budova": t.get("building"), "zdroj": f"OSM {e.get('type')}/{e.get('id')}"})
+    return out
+
+
+def _z_nominatim(obec, cislo):
+    d = _get(NOMINATIM, {"q": f"{cislo}, {obec}, Slovensko", "format": "jsonv2", "addressdetails": 1,
+                         "extratags": 1, "countrycodes": "sk", "limit": 10})
+    out = []
+    for x in d:
+        a, et = x.get("address", {}), x.get("extratags") or {}
+        hn = str(a.get("house_number") or "")
+        sup, ori = cisla(hn)
+        sup = et.get("addr:conscriptionnumber") or sup or (hn if hn and "/" not in hn else None)
+        if str(sup or "") != cislo:
+            continue
+        out.append({"lat": float(x["lat"]), "lon": float(x["lon"]), "supisne": sup,
+                    "orientacne": et.get("addr:streetnumber") or ori, "ulica": a.get("road") or a.get("place"),
+                    "obec": a.get("city") or a.get("town") or a.get("village") or obec, "budova": x.get("type"),
+                    "zdroj": f"OSM {x.get('osm_type')}/{x.get('osm_id')} (Nominatim)"})
+    return out
+
+
+def supisne(obec, cislo):
+    """Dnešná budova so súpisným číslom v obci: [dict(lat, lon, supisne, orientacne, ulica, obec, budova, zdroj)].
+    Najprv Overpass (addr:conscriptionnumber), pri preťažení alebo prázdnom výsledku Nominatim."""
+    cislo = _cislo_ok(cislo)
+    try:
+        out = _z_overpass(obec, cislo)
+    except Chyba:
+        out = []
+    return out or _z_nominatim(obec, cislo)
+
+
 # ---------- firmy (RPO) ----------
 
 def _platne(polozky):
@@ -191,6 +277,7 @@ def mapy(lat, lon, m=150):
         "kataster_C": mapa_url(WMS_C, "5,10", lat, lon, m),
         "kataster_E": mapa_url(WMS_E, "0,2", lat, lon, m),
         "hm3_1920_34": mapa_url(WMS_HM3, "1", lat, lon, m),
+        "ortofoto_dnes": mapa_url(WMS_ORTO, "1", lat, lon, m),
     }
 
 
@@ -274,6 +361,45 @@ def main(argv):
                     print("    predtým: " + " → ".join(f["nazvy"][:-1]))
             print(f"{len(fs)} záznamov" + (f"; {skryte} živnostníkov/SHR skrytých (fyzické osoby)" if skryte else "")
                   + ". Zdroj: RPO ŠÚ SR, CC BY 4.0. API vracia najviac ~40 výsledkov na ulicu.")
+        elif prikaz == "supisne" and len(args) >= 2:
+            body = supisne(args[0], args[1])
+            vysl = [dict(b, parcely=[{k: v for k, v in p.items() if k != "lv"} for p in parcely(b["lat"], b["lon"])])
+                    for b in body[:5]]
+            for v in vysl:
+                v["stoji_budova"] = stoji_budova(v["parcely"])
+            if ako_json:
+                print(json.dumps(vysl, ensure_ascii=False, indent=1))
+                return
+            if not vysl:
+                print(f"Súpisné číslo {args[1]} v obci {args[0]} OpenStreetMap nepozná. Dom mohol zaniknúť alebo byť "
+                      "prečíslovaný – over v mapovom klientovi ZBGIS (vrstva Kataster) a na starej mape (dom-sk.md §4a).")
+            for v in vysl:
+                print(f"súp. č. {v['supisne']}" + (f"/{v['orientacne']}" if v['orientacne'] else "")
+                      + f", {v['ulica'] or ''} {v['obec']} – poloha {v['lat']:.6f}, {v['lon']:.6f} ({v['zdroj']})")
+                vypis_parcely(v["parcely"])
+                print("  budova na parcele dnes: " + {True: "áno", False: "nie", None: "nevieme"}[v["stoji_budova"]])
+            print("Len budova a parcela – vlastníkov nástroj nevracia. Číslo je dnešné: staré súpisné číslo mohlo byť "
+                  "prečíslované, preto porovnaj aj starú mapu (mapa LAT LON).")
+        elif prikaz == "ortofoto" and len(args) >= 2:
+            priecinok = volba("--uloz")
+            m = float(volba("--m", 250))
+            lat, lon = float(args[0]), float(args[1])
+            url = mapa_url(WMS_ORTO, "1", lat, lon, m)
+            if priecinok:
+                os.makedirs(priecinok, exist_ok=True)
+                telo, typ = _get(url.split("?")[0], dict(urllib.parse.parse_qsl(url.split("?", 1)[1], keep_blank_values=True)),
+                                 prijmi_json=False)
+                if not typ.startswith("image/") or telo[:4] != b"\x89PNG":
+                    raise Chyba(f"ortofoto: služba nevrátila PNG ({typ}). Neopakuj to hneď.")
+                cesta = os.path.join(priecinok, f"ortofoto_dnes_{lat:.5f}_{lon:.5f}.png")
+                with open(cesta, "wb") as f:
+                    f.write(telo)
+                print(cesta)
+            else:
+                print(f"ortofoto_dnes: {url}")
+            print("Zdroj: ÚGKK SR / GKÚ, ZBGIS ortofotomapa, CC BY 4.0.\n"
+                  f"Historická ortofotomapa 1949 (len prezeranie, licencia GEODIS – nesťahovať, nedávať na web): "
+                  f"{HOFM_PREHLIADAC} – nájdi bod {lat:.5f}, {lon:.5f}.")
         elif prikaz == "mapa" and len(args) >= 2:
             priecinok = volba("--uloz")
             m = float(volba("--m", 250))
@@ -281,7 +407,7 @@ def main(argv):
             if priecinok:
                 for c in uloz_mapy(lat, lon, priecinok, m):
                     print(c)
-                print("Zdroj: ÚGKK SR (kataster, 3. vojenské mapovanie), CC BY 4.0 – uveď na webe.")
+                print("Zdroj: ÚGKK SR (kataster, 3. vojenské mapovanie, ortofotomapa), CC BY 4.0 – uveď na webe.")
             else:
                 for k, v in mapy(lat, lon, m).items():
                     print(f"{k}: {v}")

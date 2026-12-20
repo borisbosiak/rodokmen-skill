@@ -17,6 +17,7 @@ const span = (h) => {
       <a class="card card-link" href={href.house(h.slug)}>
         <h3>{h.title}{h.name && <span class="muted"> – {h.name}</span>}</h3>
         {h.kind && <p class="small"><strong>{h.kind}</strong>{span(h) && <span class="muted"> · {span(h)}</span>}</p>}
+        {h.existence && <p class={`small exist-chip exist-${h.existence.state}`}>dnes: {h.existence.label}</p>}
         {h.desc && <p class="small">{h.desc}</p>}
         <p class="small muted">{h.owners.length} držitelů · {h.residents.length} obyvatel{h.maps.length > 0 && ` · ${h.maps.length} map`}
           {h.people.length > 0 && <> · předci: {h.people.slice(0, 4).map((s) => people[s]?.name).filter(Boolean).join(', ')}{h.people.length > 4 && '…'}</>}</p>

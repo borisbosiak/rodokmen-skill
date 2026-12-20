@@ -22,6 +22,9 @@
 #     udalosti=[dict(rok="1855", text="Cholera; zemřel hospodář.", st="doc", r=[…], zdroj="")],
 #     mapy=[dict(soubor="obec-cislo_hm3_1920_34.png", rok="1920–1934", nazev="3. vojenské mapování",
 #                zdroj="ÚGKK SR, CC BY 4.0", url="", vyrez="48.10000,18.20000,250")],
+#     existencia=dict(stav="stoji", dokaz="Obrys na mapě 1920–34 se kryje s dnešní budovou na parcele C 1234; "
+#                     "súp. č. 120 dnes v katastru.", datum="2026-12", r=[]),
+#                                          # stoji / asi_stoji / nahradeny / zaniknuty / nezname (dom-sk.md §4a)
 #     note="rozpory, odkud údaje",
 # ),
 # Mapy leží ve složce mapy/ (ne v data/). Slovensko: python3 -I tools/domy.py mapy <klíč> je stáhne a vypíše řádky.

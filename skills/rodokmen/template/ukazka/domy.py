@@ -47,6 +47,8 @@ D = {
             dict(soubor="holice-112_dnes.png", rok="dnes", nazev="Dnešní katastr (ukázka – kresba, ne skutečná mapa)",
                  zdroj="vymyšlená ukázka", vyrez="ukazka-112"),
         ],
+        existencia=dict(stav="stoji", dokaz="Obrys domu na historické mapě se kryje s dnešní budovou na parcele; "
+                                           "na dnešním katastru na ní stojí budova (ukázka).", datum="2026-12"),
         note="Ukázka. Pozemková kniha by doložila i převody, které matriky neukážou (reference/dom-sk.md).",
     ),
     "holice-41": dict(
@@ -70,5 +72,7 @@ D = {
         udalosti=[
             dict(rok="1952", text="Pole statku přešla do družstva.", st="fam"),
         ],
+        existencia=dict(stav="nahradeny", dokaz="Podle rodiny statek zbořili v 70. letech; na parcele dnes stojí "
+                                                "novější dům s jiným obrysem (ukázka).", datum="2026-12"),
     ),
 }

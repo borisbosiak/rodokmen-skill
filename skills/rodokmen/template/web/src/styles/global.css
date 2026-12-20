@@ -249,3 +249,11 @@ main.full { max-width: none; padding: 0; }
 .cmp-mixed figure:nth-child(2) img { background: transparent; border-color: transparent; }
 .cmp-one { max-width: 640px; margin: 0; }
 @media (max-width: 640px) { .cmp-side { grid-template-columns: 1fr; } }
+
+/* does the house still stand? (data/domy.py existencia) */
+.exist { border-left: 4px solid #b9ad97; background: var(--paper); padding: 0.55rem 0.9rem; border-radius: 4px; max-width: 46rem; }
+.exist-stoji { border-left-color: #3f7d4a; }
+.exist-asi_stoji { border-left-color: #8fb47f; }
+.exist-nahradeny { border-left-color: #b07a1e; }
+.exist-zaniknuty { border-left-color: #8a5a2b; }
+.exist-chip { margin: 0.2rem 0; color: #5a4632; }

@@ -105,7 +105,58 @@ ok("zoradené podľa najstaršej adresy", fs2[0]["nazov"] == "Poľnohospodárske
 # --- mapy ---
 m = k.mapy(48.1, 18.2, 200)
 q = dict(urllib.parse.parse_qsl(m["hm3_1920_34"].split("?", 1)[1], keep_blank_values=True))
-ok("mapy: tri výrezy", set(m) == {"kataster_C", "kataster_E", "hm3_1920_34"})
+ok("mapy: štyri výrezy vrátane dnešnej ortofotomapy", set(m) == {"kataster_C", "kataster_E", "hm3_1920_34", "ortofoto_dnes"})
+qo = dict(urllib.parse.parse_qsl(m["ortofoto_dnes"].split("?", 1)[1], keep_blank_values=True))
+ok("ortofoto: ten istý výrez ako stará mapa", qo["BBOX"] == q["BBOX"] and m["ortofoto_dnes"].startswith(k.WMS_ORTO))
+
+# --- súpisné číslo (existuje dom?) ---
+OVERPASS = {"elements": [
+    {"type": "way", "id": 1, "center": {"lat": 48.1001, "lon": 18.2002},
+     "tags": {"addr:conscriptionnumber": "45", "addr:street": "Hlavná", "addr:streetnumber": "3", "building": "house"}},
+    {"type": "node", "id": 2, "lat": 48.1100, "lon": 18.2100, "tags": {"addr:housenumber": "45/9", "addr:place": "Obec A"}},
+]}
+NOMI_45 = [{"lat": "48.1003", "lon": "18.2004", "osm_type": "way", "osm_id": 7, "type": "house",
+            "address": {"house_number": "45", "village": "Obec A"}, "extratags": {}},
+           {"lat": "48.2", "lon": "18.3", "osm_type": "way", "osm_id": 8, "type": "house",
+            "address": {"house_number": "145", "village": "Obec A"}, "extratags": {}}]
+rezim = {"overpass": "ok"}
+
+
+def fake_get2(url, params, prijmi_json=True):
+    volania.append((url, dict(params)))
+    if url == k.OVERPASS:
+        if rezim["overpass"] == "502":
+            raise k.urllib.error.HTTPError(url, 502, "Bad Gateway", {}, None)
+        return OVERPASS if rezim["overpass"] == "ok" else {"elements": []}
+    if url == k.NOMINATIM:
+        return NOMI_45
+    return fake_get(url, params, prijmi_json)
+
+
+k._get = fake_get2
+sb = k.supisne("Obec A", "45")
+ok("supisne: Overpass – dve budovy", len(sb) == 2 and sb[0]["supisne"] == "45" and sb[0]["orientacne"] == "3", sb)
+ok("supisne: 45/9 v housenumber = súpisné 45", sb[1]["supisne"] == "45" and sb[1]["orientacne"] == "9", sb)
+dq = [v for u, v in volania if u == k.OVERPASS][-1]["data"]
+ok("supisne: dopyt na obec a číslo", '"name"="Obec A"' in dq and '"addr:conscriptionnumber"="45"' in dq, dq)
+rezim["overpass"] = "502"
+sb = k.supisne("Obec A", "45")
+ok("supisne: pri 502 Nominatim, len presné číslo (nie 145)", [x["zdroj"] for x in sb] == ["OSM way/7 (Nominatim)"], sb)
+rezim["overpass"] = "prazdne"
+ok("supisne: prázdny Overpass -> Nominatim", len(k.supisne("Obec A", "45")) == 1)
+try:
+    k.supisne("Obec A", '45"]; out;')
+    ok("supisne: zlé číslo odmietne", False)
+except k.Chyba:
+    ok("supisne: zlé číslo odmietne", True)
+rezim["overpass"] = "ok"
+k.supisne('Obec "A"', "45")
+ok("supisne: úvodzovky z názvu obce preč", '"name"="Obec A"' in [v for u, v in volania if u == k.OVERPASS][-1]["data"])
+
+# --- stojí budova? ---
+ok("stoji_budova: zastavaná plocha s budovou", k.stoji_budova(ps) is True)
+ok("stoji_budova: záhrada nie", k.stoji_budova([{"register": "C", "druh": "Záhrada", "vyuzitie": "Pozemok, ktorý je súčasťou záhrady"}]) is False)
+ok("stoji_budova: bez registra C nevieme", k.stoji_budova([{"register": "E"}]) is None)
 ok("GetMap má prázdne STYLES (WMS ho vyžaduje)", "STYLES" in q and q["STYLES"] == "")
 lat0, _, lat1, _ = map(float, q["BBOX"].split(","))
 ok("výrez ±200 m", abs((lat1 - lat0) * 111320 - 400) < 5, q["BBOX"])

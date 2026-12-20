@@ -69,11 +69,48 @@ vložka and deed collection usually reaches back to the 1850s–1890s in one ste
 | Today's cadastre (registers C and E) | `domy.py mapy <key>` (or `kataster_sk.py mapa LAT LON --uloz pracovni/mapy`) | ÚGKK SR, CC BY 4.0 – source line |
 | 3rd military survey, revised **1920–34** (ZBGIS layer HM_III_VM) | same command | ÚGKK SR, CC BY 4.0 – source line |
 | 1st–3rd military surveys, 1850s cadastre (Mapire / Hungaricana) | browser | Private site: source line (`sources-sk-hu.md` §5) |
-| Historical orthophoto **1949–52** (HOFM) | viewer only: mapy.tuzvo.sk/hofm | **Licensed: no reuse on the public internet**; describe it, don't copy it |
+| Historical orthophoto **1949–52** (HOFM) | viewer only: mapy.tuzvo.sk/hofm (`kataster_sk.py ortofoto` prints the link) | **Licensed: no reuse on the public internet**; describe it, don't copy it |
+| Today's orthophoto (ZBGIS) | `kataster_sk.py ortofoto LAT LON --uloz mapy/`, also in `mapa` / `domy.py mapy` | ÚGKK SR / GKÚ, CC BY 4.0 – source line |
 | Orthophoto cycles 2017–2025 | ZBGIS viewer | ÚGKK SR |
 
 Put the same cut-out (same centre and radius) side by side: today's parcel, the 1920s map, the 1850s map. The
 1850s house-owner list plus the 1850s map is usually the oldest place where *this* house can be shown.
+
+## 4a. Does the house still exist?
+
+Answer this for every house before you write its page. Evidence, strongest first:
+
+1. **The old súpisné číslo today.** `kataster_sk.py supisne "<obec>" <číslo>` finds the building that carries the
+   number now (OpenStreetMap's register-of-addresses import, Nominatim as fallback). It prints the position, the
+   parcel in register C and whether a building stands on it. It returns the **building and parcel only, never
+   owners**; don't add owner names from katasterportal to notes that go on the web. Check the hit in the ZBGIS map
+   client (cadastre layer) in the browser. A match is strong but not final: towns renumbered (§1), so the same
+   number can sit on a different plot.
+2. **Old maps over today's parcels.** `kataster_sk.py mapa LAT LON --m 250` (or `domy.py mapy <key>`) cuts the
+   1920–34 military survey, today's cadastre and today's orthophoto to the **same** window, so the house page can
+   overlay them. Compare the footprint, the plot shape and the street line. For the 1850s cadastral map use the
+   browser (Mapire / Hungaricana, `sources-sk-hu.md` §5) where it is readable. The military survey needs `--m
+   1200–1500` to show more than hatching in open country.
+3. **Aerial photos.** `kataster_sk.py ortofoto LAT LON --uloz mapy/` saves today's ZBGIS orthophoto (CC BY 4.0)
+   and prints a link to the **historical orthophoto of 1949** (the TUZVO map portal, licensed from GEODIS). That one is
+   for **viewing only**: describe what you see ("in 1949 a long house stood across the plot"), never download or
+   put it on the site.
+4. **People and records**: a census sheet for the address, a demolition or building permit, the family's memory.
+
+Write the result into `data/domy.py` as `existencia=dict(stav=…, dokaz="…", datum="2026-12", r=[…])`:
+
+| `stav` | When | Web line |
+|---|---|---|
+| `stoji` | the number and the footprint on the old map match today's building | stojí dodnes |
+| `asi_stoji` | one strong clue (number **or** footprint), nothing against | pravděpodobně stojí |
+| `nahradeny` | the plot is the same but the building is new (other footprint, family says rebuilt) | na jeho místě stojí jiná stavba |
+| `zaniknuty` | no building on the plot today, or the plot is gone (road, dam, mine) | zanikl |
+| `nezname` | not enough evidence yet | nevíme |
+
+`dokaz` is one or two sentences naming the evidence. `domy.py kontrola` refuses a state other than `nezname`
+without it. The house page shows the answer under the description ("Stojí dům dodnes? …"), and the house list shows
+it on each card. Do the online steps above for every house **before** listing what's left (SKILL.md rule 9); the
+list then holds only what needs the user or an archive visit, such as asking the family or the building office.
 
 ## 5. People in the house
 
@@ -124,6 +161,8 @@ project `novy_projekt.py --ukazka` has two invented houses). One entry per house
 - `obyvatele` – residents: `n`, `od`/`do` or life years `y`, `role`. Use `k=<Kekulé number>` on owners and
   residents who are in `data/osoby.py`: the person page then links to the house and the house page to the person.
 - `udalosti` – events (`rok`, `text`, `st`, `r`, `zdroj`): fire, rebuilding, land reform, census counts.
+- `existencia` – does the house still stand (§4a): `stav` (`stoji`, `asi_stoji`, `nahradeny`, `zaniknuty`,
+  `nezname`), `dokaz`, `datum`, `r`. Shown under the description on the house page and on the house list.
 - `mapy` – files in `mapy/` with `rok`, `nazev`, `zdroj` (required: it is the source line under the map) and
   `vyrez`. Cut-outs with the same `vyrez` (same centre and radius, as `domy.py mapy` makes them) can be overlaid with
   a slider; others are shown side by side only.
