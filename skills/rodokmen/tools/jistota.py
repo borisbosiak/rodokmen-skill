@@ -7,7 +7,8 @@ neodhaduje ze slov v poznámce. Soubor se do skillu generate-book kopíruje beze
   stav(p)                         -> "doc" | "prob" | "prob-low" | "fam" | "mh" | "unk"
   rok_narodenia(k, P, SAME=None)  -> dict(rok=1650, asi=True, zaklad="dítě č. 3146 (* asi 1686) − 30") nebo None
   kanon(k, SAME), vyskyty(SAME)   -> kanonické číslo; {kanonické: [všechna čísla]}
-  pocet_vyskytu(k, SAME)          -> na kolika místech rodokmenu osoba stojí (2 = „dvakrát“)
+  pocty_v_strome(P, SAME, ego)    -> {osoba: kolikrát je ve stromu ego} – všechny cesty, i nad aliasem potomka
+  pocet_vyskytu(k, SAME, P, ego)  -> totéž pro jednu osobu (bez P jen místa v SAME)
 """
 import re
 
@@ -102,8 +103,31 @@ def vyskyty(SAME):
     return {c: sorted(v) for c, v in out.items()}
 
 
-def pocet_vyskytu(k, SAME):
-    """Na kolika místech rodokmenu osoba stojí (kanonické číslo + aliasy v SAME): 2 = „dvakrát“."""
+def pocty_v_strome(P, SAME=None, ego=1):
+    """{kanonické číslo: kolikrát je osoba ve stromu předků osoby ego} – počet cest od ego. Projde všechna skutečná
+    místa ve stromu; nad aliasem bez zapsaných rodičů pokračuje rodiči kanonického čísla. Předek osoby, která je ve
+    stromu dvakrát, je tam tedy dvakrát i bez vlastního aliasu (certainty.md §4)."""
+    SAME = SAME or {}
+    pocty, zasobnik, kroku = {}, [ego], 0
+    while zasobnik and kroku < 2_000_000:
+        kroku += 1
+        m = zasobnik.pop()
+        c = kanon(m, SAME)
+        pocty[c] = pocty.get(c, 0) + 1
+        for k in (0, 1):
+            q = 2 * m + k
+            if q not in P and q not in SAME and m in SAME:
+                q = 2 * c + k
+            if q in P or q in SAME:
+                zasobnik.append(q)
+    return pocty
+
+
+def pocet_vyskytu(k, SAME, P=None, ego=1):
+    """Kolikrát je osoba v rodokmenu (2 = „dvakrát“). S P: počet cest od ego (pocty_v_strome); bez P jen počet
+    jejích míst v SAME (kanonické číslo + aliasy)."""
+    if P is not None:
+        return pocty_v_strome(P, SAME, ego).get(kanon(k, SAME), 0)
     return len(vyskyty(SAME).get(kanon(k, SAME), [k]))
 
 

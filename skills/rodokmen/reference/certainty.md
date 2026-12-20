@@ -48,9 +48,15 @@ above a `prob` link without that showing. Facts keep their own source in `r`.
 ## 4. The same person twice (`SAME`)
 
 When an ancestor appears in more than one slot, `SAME = {alias: canonical}`. The **canonical slot holds the data**:
-status, years, facts, note. The alias slot is a stub: `n` plus "= č. X" (or an exact copy). Every tool counts how
-many slots a person has (`jistota.vyskyty`), so a book can print "dvakrát" or "trikrát" correctly. `rozpory.py`
-reports an alias whose status, years or name differ from the canonical slot.
+status, years, facts, note. The alias slot is a stub: `n` plus "= č. X" (or an exact copy). `rozpory.py` reports an
+alias whose status, years or name differ from the canonical slot.
+
+**How often a person is in the tree** is the number of **paths** from the book's owner (or č. 1) to them, not the
+number of their slots: when a descendant is in the tree twice, everyone above that descendant is there twice too,
+without an alias of their own. `jistota.pocty_v_strome(P, SAME, ego)` walks every real position from `ego`; above
+an alias with no recorded parents it continues with the canonical number's parents. Books print "dvakrát",
+"trikrát" … from this count, and `rozpory.py` checks the words in biographies and stories against it (for č. 1 and
+for each book's owner, since the count depends on whose tree it is). "Najmenej / at least" is not checked.
 
 ## 5. Birth years and "the oldest ancestor"
 

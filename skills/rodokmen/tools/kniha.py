@@ -321,11 +321,9 @@ class Kniha:
             sys.exit(f"{vid}: osoba č. {self.ego} nemá v data/osoby.py žádné předky")
         self.mnoz = set(self.osoby)
         # kolikrát stojí předek v tomto stromu (kanonické číslo + aliasy pod výchozí osobou knihy)
-        self.dvakrat = {}
-        for c, sloty in jistota.vyskyty(alias).items():
-            n = sum(1 for s in sloty if v_strome(s, self.ego))
-            if n > 1:
-                self.dvakrat[c] = n
+        # všetky cesty od ego (aj nad aliasom potomka bez zapísaných rodičov) – jistota.pocty_v_strome
+        pocty = jistota.pocty_v_strome(P, alias, self.ego)
+        self.dvakrat = {c: n for c in self.osoby if (n := pocty.get(c, 0)) > 1}
         self.g0 = gen(self.ego)
         self.strany = {}      # kotva → číslo strany
         self.obrazky = []     # (soubor, popis) – do seznamu zdrojů

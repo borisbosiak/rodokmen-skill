@@ -55,6 +55,17 @@ ok("kanon", J.kanon(80, SAME) == 20 and J.kanon(20, SAME) == 20 and J.kanon(5, S
 ok("vyskyty", J.vyskyty(SAME) == {20: [20, 40, 80], 21: [21, 41]})
 ok("pocet_vyskytu", J.pocet_vyskytu(80, SAME) == 3 and J.pocet_vyskytu(21, SAME) == 2 and J.pocet_vyskytu(5, SAME) == 1)
 ok("kanon: smyčka nezamrzne", J.kanon(1, {1: 2, 2: 1}) in (1, 2))
+# počet cest: dítě č. 4 je ve stromu dvakrát (alias 6 → 4, bez zapsaných rodičů) – jeho předci 8, 9, 16 tedy taky
+PC = {1: {}, 2: {}, 3: {}, 4: {}, 5: {}, 8: {}, 9: {}, 16: {}, 7: {}}
+SC = {6: 4}
+pc = J.pocty_v_strome(PC, SC, 1)
+ok("cesty: dítě dvakrát (vlastní alias)", pc[4] == 2, pc)
+ok("cesty: jeho předci dvakrát i bez aliasu", pc[8] == 2 and pc[9] == 2 and pc[16] == 2, pc)
+ok("cesty: ostatní jednou", pc[2] == 1 and pc[5] == 1 and pc[7] == 1, pc)
+ok("cesty: od jiného ega", J.pocty_v_strome(PC, SC, 2).get(8) == 1 and J.pocty_v_strome(PC, SC, 3).get(8) == 1)
+ok("cesty: alias se zapsanými rodiči se nepočítá dvakrát", J.pocty_v_strome({1: {}, 2: {}, 3: {}, 4: {}, 12: {}, 13: {}}, {6: 4}, 1).get(4) == 2
+   and J.pocty_v_strome({1: {}, 2: {}, 3: {}, 4: {}, 12: {}, 13: {}}, {6: 4}, 1).get(12) == 1)
+ok("pocet_vyskytu s P = cesty", J.pocet_vyskytu(16, SC, PC) == 2 and J.pocet_vyskytu(16, SC) == 1)
 P2 = {1: {"n": "A", "y": "* 1980"}, 2: {"n": "B", "y": "1950–2000"}, 5: {"n": "C", "y": ""},
       10: {"n": "D", "y": "", "f": []}, 20: {"n": "E", "y": ""}}
 ok("rok: přes alias potomka", J.rok_narodenia(20, P2, {20: 4})["rok"] in (1890, 1920), J.rok_narodenia(20, P2, {20: 4}))
@@ -91,6 +102,10 @@ json.dump({"4": "Ivan Novák sa narodil 5. apríla 1930 v Obci A. Pravdepodobne:
            "8": "Oto Novák je v rodokmeni trikrát, lebo sa rody stretli.",
            "16": "Viktor Novák sa oženil dvakrát."},
           open(os.path.join(tmp, "kniha", "texty", "zivotopisy_1.json"), "w", encoding="utf-8"), ensure_ascii=False)
+os.makedirs(os.path.join(tmp, "kniha", "texty", "pribehy"))
+open(os.path.join(tmp, "kniha", "texty", "pribehy", "1.md"), "w", encoding="utf-8").write(
+    "Rudolf a Lea ([[32|Rudolf]], [[33|Lea]]) sú našimi predkami až **štyrikrát**. "
+    "[[34|Rudolf]] je v rodokmeni **dvakrát**. Viktor je v rodokmeni najmenej trikrát [[16|Viktor]].\n")
 open(os.path.join(tmp, "kniha", "texty", "rody", "8.md"), "w", encoding="utf-8").write(
     "Najstarší doložený predok je [[17|Hana Hlavná]]. Doložený je aj [[16|Viktor]].\n")
 
@@ -155,6 +170,9 @@ ma("KNIHA trikrát vs data", "č. 8: text říká „trikrát“, v datech je 1�
 nema("KNIHA „oženil sa dvakrát“ se nehlásí", "č. 16: text říká")
 ma("KNIHA doložený u prob", "„doložený“ u č. 17, který je prob", oprava=True)
 nema("KNIHA doložený u doc se nehlásí", "„doložený“ u č. 16")
+ma("KNIHA příběh: „až **štyrikrát**“ vs data", "pribehy/1.md: text říká „štyrikrát“", oprava=True)
+nema("KNIHA příběh: „**dvakrát**“ u aliasu 34→32 sedí", "pribehy/1.md: text říká „dvakrát“")
+nema("KNIHA příběh: „najmenej trikrát“ se nekontroluje", "pribehy/1.md: text říká „trikrát“")
 
 # kontrola.py spouští rozpory na konci
 ok("kontrola.py volá rozpory.py", "rozpory.py" in open(os.path.join(TOOLS, "kontrola.py"), encoding="utf-8").read())

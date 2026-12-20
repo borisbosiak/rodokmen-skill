@@ -14,7 +14,8 @@ Hlídá:
   ŽIJÍCÍ   jen když projekt zvolil "zijici": "jmeno" (data/web.json, jinak kniha/varianty.json): žijící lidé
            s víc než jménem a rokem narození. Při "udaje" nebo bez nastavení se nehlásí nic – co o žijících
            smí do dat a na web, rozhoduje uživatel (SKILL.md, pravidlo 7).
-  KNIHA    texty knihy: ✓ (doc) a „Pravdepodobne:“, „doložený“ u ne-doc osoby, „dvakrát/trikrát“ vs SAME,
+  KNIHA    texty knihy: ✓ (doc) a „Pravdepodobne:“, „doložený“ u ne-doc osoby, „dvakrát … osemkrát“ vs počet
+           cest ve stromu (od č. 1 i od ega jednotlivých knih; i „až **trikrát**“ v příbězích),
            jiný den narození v životopise než v datech
 Návratový kód 1, když je co opravit (ŽIJÍCÍ při "jmeno", SAME se stavem, KNIHA); jinak 0.
 """
@@ -41,11 +42,14 @@ DATUM = re.compile(r"\b(\d{1,2})\.\s*(?:(\d{1,2})\.|(" + "|".join(sorted(MESICE,
 ZIJE = re.compile(r"Žij[íú]c")
 DOLOZENY = re.compile(r"dolo[žz]en[ýáéíaoy]?\b|dolo[žz]en[ýá] zápis", re.I)
 PRAVDEPODOBNE = re.compile(r"Pravd[eě]podobn[eě]\s*:", re.I)
-POCET = {"dvakrát": 2, "dvakrat": 2, "trikrát": 3, "třikrát": 3, "štyrikrát": 4, "čtyřikrát": 4}
+POCET = {"dvakrát": 2, "dvakrat": 2, "trikrát": 3, "třikrát": 3, "štyrikrát": 4, "čtyřikrát": 4,
+         "päťkrát": 5, "pětkrát": 5, "šesťkrát": 6, "šestkrát": 6, "sedemkrát": 7, "sedmkrát": 7,
+         "osemkrát": 8, "osmkrát": 8}
 ODKAZ = re.compile(r"\[\[(\d+)\|")
 _SLOVA = "|".join(POCET)
-VICKRAT = re.compile(r"v rodokmen\w*\s+(?:je\s+|sú\s+|jsou\s+)?(?:\w+\s+){0,2}?(" + _SLOVA + r")\b|\b(" + _SLOVA
-                     + r")\s+v rodokmen", re.I)
+VICKRAT = re.compile(r"(?:v (?:\w+\s+)?rodokmen\w*|v strome|ve stromu|predk\w*|předk\w*)\s+(?:je\s+|sú\s+|jsou\s+)?"
+                     r"(?:\w+\s+){0,3}?(" + _SLOVA + r")\b|\b(" + _SLOVA + r")\s+v (?:rodokmen|strom)", re.I)
+MARKDOWN = re.compile(r"\*{1,2}|(?<!\w)_{1,2}|_{1,2}(?!\w)")
 
 
 def nacti(root):
@@ -193,9 +197,45 @@ def texty_knihy(root):
     return out
 
 
-def kontrola_knihy(P, SAME, texty):
+def _ega(root, texty):
+    """Pro koho jsou knihy: č. 1, čísla částí životopisů (zivotopisy_<č>.json) a jejich potomci až k č. 1,
+    ega z kniha/varianty.json. Počet výskytů předka se liší podle toho, od koho se strom počítá."""
+    ega = {1}
+    for soubor, _, _ in texty:
+        m = re.search(r"zivotopisy_(\d+)\.json$", soubor)
+        if m:
+            e = int(m.group(1))
+            while e >= 1:
+                ega.add(e)
+                e //= 2
+    try:
+        konf = json.load(open(os.path.join(root, "kniha", "varianty.json"), encoding="utf-8-sig"))
+        for v in (konf.get("varianty") or {}).values():
+            if isinstance(v, dict) and isinstance(v.get("ego"), int):
+                ega.add(v["ego"])
+    except (OSError, ValueError, AttributeError):
+        pass
+    return sorted(ega)
+
+
+def _pocty(P, SAME, ega):
+    return {e: J.pocty_v_strome(P, SAME, e) for e in ega}
+
+
+def _sedi(kdo, n, pocty):
+    """Počet n v textu sedí, když je osoba v některém stromu (od některého ega knihy) právě n-krát."""
+    return any(p.get(kdo) == n for p in pocty.values())
+
+
+def _skutecne(kdo, pocty):
+    return sorted({p[kdo] for p in pocty.values() if p.get(kdo)})
+
+
+def kontrola_knihy(P, SAME, texty, ega=(1,)):
     out = []
+    pocty = _pocty(P, SAME, ega)
     for soubor, k, t in texty:
+        t = MARKDOWN.sub("", t)   # „až **trikrát**“
         if k is not None:
             c = J.kanon(k, SAME)
             p = P.get(c)
@@ -209,8 +249,9 @@ def kontrola_knihy(P, SAME, texty):
                 if re.search(r"možno|možná|asi|snáď|snad|azda", m.group(0), re.I):
                     continue
                 kdo = 2 * c if re.search(r"rodi[čc]i[a]?\s+(?:sú|jsou)?\s*$", t[max(0, m.start() - 25):m.start()], re.I) else c
-                skut = J.pocet_vyskytu(kdo, SAME)
-                if skut != POCET[slovo]:
+                kdo = J.kanon(kdo, SAME)
+                if not _sedi(kdo, POCET[slovo], pocty):
+                    skut = "/".join(map(str, _skutecne(kdo, pocty))) or "1"
                     out.append(("KNIHA", True, f"{soubor} č. {k}: text říká „{slovo}“"
                                                + (" (o rodičích)" if kdo != c else "") + f", v datech je {skut}×"))
             nar = next((J._rok_v(f) and _datum_tuple(str(f)) for f in p.get("f", []) if str(f).startswith("*")), None)
@@ -221,6 +262,15 @@ def kontrola_knihy(P, SAME, texty):
                         out.append(("KNIHA", True, f"{soubor} č. {k}: narození {d[0]}. {d[1]}. {d[2]}, v datech "
                                                    f"{nar[0]}. {nar[1]}. {nar[2]}"))
         for veta in re.split(r"(?<=[.!?])\s+", t):
+            if k is None:   # příběhy a úvody rodů: počet u osob, na které věta odkazuje
+                for m in VICKRAT.finditer(veta):
+                    if re.search(r"možno|možná|asi|snáď|snad|azda|najmenej|nejméně|aspoň|alespoň", m.group(0) + veta[:m.start()][-20:], re.I):
+                        continue
+                    slovo = (m.group(1) or m.group(2)).lower()
+                    lide = [J.kanon(int(x), SAME) for x in ODKAZ.findall(veta)]
+                    if lide and not any(_sedi(x, POCET[slovo], pocty) for x in lide):
+                        skut = ", ".join(f"č. {x}: {'/'.join(map(str, _skutecne(x, pocty))) or '1'}×" for x in lide)
+                        out.append(("KNIHA", True, f"{soubor}: text říká „{slovo}“, v datech {skut}"))
             if not DOLOZENY.search(veta) or re.search(r"nedolo|nie je dolo|není dolo", veta, re.I):
                 continue
             for m in ODKAZ.finditer(veta):
@@ -253,7 +303,8 @@ def kontrola(root):
     nalezy = kontrola_same(P, SAME) + kontrola_stavu(P, druhy) + kontrola_roku(P, SAME)
     if nastaveni_zijicich(root) == "jmeno":
         nalezy += kontrola_zijicich(P, SIDE)
-    nalezy += kontrola_knihy(P, SAME, texty_knihy(root))
+    texty = texty_knihy(root)
+    nalezy += kontrola_knihy(P, SAME, texty, _ega(root, texty))
     return [dict(druh=d, oprava=o, text=t) for d, o, t in nalezy]
 
 
