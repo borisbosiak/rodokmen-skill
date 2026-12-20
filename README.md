@@ -46,7 +46,9 @@ Niektoré postupy sú prevzaté z [sliday/genealogy-research](https://github.com
 - **História domu na Slovensku.** Kto dom postavil, vlastnil a kto v ňom býval: skill ide po parcele (nie po čísle
   domu, ktoré sa menilo) od dnešného listu vlastníctva cez pozemkovú knihu až po uhorskú katastrálnu mapu
   z 50. rokov 19. storočia. Nástroj `tools/kataster_sk.py` nájde k adrese parcelu, výrezy dnešnej a starej mapy
-  a firmy so sídlom v dome; k tomu vzory žiadostí na katastrálny odbor, do ÚAGK a do archívov. Návod je v
+  a firmy so sídlom v dome; k tomu vzory žiadostí na katastrálny odbor, do ÚAGK a do archívov. Každý dom môže
+  mať na rodinnom webe vlastnú stránku: graf, kto dom držal a kto v ňom býval, časová os, tabuľka vlastníkov
+  a stará a dnešná mapa vedľa seba (údaje v `data/domy.py`). Návod je v
   [reference/dom-sk.md](skills/rodokmen/reference/dom-sk.md).
 
 Čo zostalo z pôvodného skillu bez zmeny: nástroje pre české archívy, rodinný web, ochrana súkromia a brzda

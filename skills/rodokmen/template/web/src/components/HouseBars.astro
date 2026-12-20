@@ -1,0 +1,33 @@
+---
+// Kdo dům držel a kdo v něm žil – vodorovné pruhy na společné ose let (tools/domy.py → pruhy).
+import { people, href } from '../lib/data.js';
+const { bars } = Astro.props;
+const { rows = [], start, end } = bars ?? {};
+const span = Math.max(1, (end ?? 0) - (start ?? 0));
+const pct = (y) => ((y - start) / span) * 100;
+const step = span > 150 ? 50 : span > 60 ? 25 : 10;
+const ticks = [];
+for (let y = Math.ceil(start / step) * step; y <= end; y += step) ticks.push(y);
+---
+{rows.length > 0 && (
+  <div class="hbars" role="img" aria-label={`Držitelé a obyvatelé domu v letech ${start}–${end}`}>
+    {rows.map((r) => (
+      <div class={`hbar-row hbar-${r.role === 'držitel' ? 'owner' : 'res'}`}>
+        <div class="hbar-name">
+          {r.person && people[r.person] ? <a href={href.person(r.person)}>{r.name}</a> : r.name}
+          <span class="muted small"> · {r.role}{r.detail && `, ${r.detail}`}</span>
+        </div>
+        <div class="hbar-track">
+          <span class={`hbar ${r.st}${r.open ? ' open' : ''}`} style={`left:${pct(r.start)}%;width:${Math.max(0.8, pct(r.end) - pct(r.start))}%`}
+            title={`${r.name}: ${r.start}–${r.open ? '' : r.end}`}></span>
+        </div>
+      </div>
+    ))}
+    <div class="hbar-row hbar-axis">
+      <div class="hbar-name"></div>
+      <div class="hbar-track">{ticks.map((y) => <span class="tick" style={`left:${pct(y)}%`}>{y}</span>)}</div>
+    </div>
+    <p class="small muted hbar-legend"><i class="hbar owner"></i> držitel <i class="hbar res"></i> obyvatel
+      <i class="hbar owner prob"></i> nejisté · pruh bez konce = trvá dál nebo nevíme do kdy</p>
+  </div>
+)}

@@ -405,7 +405,7 @@ def main():
     os.makedirs(dst, exist_ok=True)
     copy_tree(os.path.join(SKILL, "template", "ukazka" if demo else "data"), os.path.join(dst, "data"))
     if demo:
-        for sub in ("vyrezy", "zdroje"):
+        for sub in ("vyrezy", "zdroje", "mapy"):
             src = os.path.join(SKILL, "template", "ukazka_" + sub)
             if os.path.isdir(src):
                 copy_tree(src, os.path.join(dst, sub))

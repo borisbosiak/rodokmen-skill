@@ -1,0 +1,85 @@
+---
+// Stránka domu z data/domy.py. Podle stránky domu ze skillu dejiny-domu (MIT).
+import Base from '../../layouts/Base.astro';
+import PersonLink from '../../components/PersonLink.astro';
+import Record from '../../components/Record.astro';
+import HouseTimeline from '../../components/HouseTimeline.astro';
+import HouseBars from '../../components/HouseBars.astro';
+import MapCompare from '../../components/MapCompare.astro';
+import HouseLocator from '../../components/HouseLocator.astro';
+import RecLinks from '../../components/RecLinks.astro';
+import { houses, records, dateKey, href, statusClass } from '../../lib/data.js';
+
+export function getStaticPaths() {
+  return Object.keys(houses).map((slug) => ({ params: { slug } }));
+}
+const h = houses[Astro.params.slug];
+const recs = h.records.filter((r) => records[r]).sort((a, b) => dateKey(records[a].date) - dateKey(records[b].date));
+---
+<Base title={h.title} description={h.desc || `${h.title}${h.name ? ` – ${h.name}` : ''}`}>
+  <p class="crumbs"><a href="/domy/">Domy</a>{h.village && <><span>·</span><span>{h.village}</span></>}</p>
+  <h1>{h.title}{h.name && <span class="muted"> – {h.name}</span>}</h1>
+  <div class="chips">
+    {h.kind && <span class="chip">{h.kind}</span>}
+    {h.parcel && <span class="chip">parcela {h.parcel}</span>}
+    <span class={`chip ${statusClass(h.st)}`}>{h.status}</span>
+  </div>
+  {h.desc && <p class="lead">{h.desc}</p>}
+  {h.note && <p class="note">{h.note}</p>}
+
+  {h.numbers.length > 0 && (
+    <>
+      <h2>Čísla domu v čase</h2>
+      <ul class="facts">{h.numbers.map((n) => <li><strong>{n.num}</strong> <span class="muted">({n.when})</span></li>)}</ul>
+    </>
+  )}
+
+  {h.bars.rows.length > 0 && (<><h2>Kdo tu kdy byl</h2><HouseBars bars={h.bars} /></>)}
+
+  {h.events.length > 0 && (<><h2>Časová osa</h2><HouseTimeline events={h.events} /></>)}
+
+  {h.owners.length > 0 && (
+    <>
+      <h2>Držitelé</h2>
+      <div class="table-box"><table>
+        <thead><tr><th>Od</th><th>Do</th><th>Držitel</th><th>Jak dům získal</th><th>Doklad</th></tr></thead>
+        <tbody>
+          {h.owners.map((o) => (
+            <tr>
+              <td class="small nowrap">{o.since}</td>
+              <td class="small nowrap">{o.until}</td>
+              <td>{o.person ? <PersonLink slug={o.person} /> : o.name}{o.note && <div class="small muted">{o.note}</div>}</td>
+              <td class="small">{o.how}</td>
+              <td class="small"><span class={`chip ${statusClass(o.st)}`}>{o.status}</span><RecLinks ids={o.records} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table></div>
+    </>
+  )}
+
+  {h.residents.length > 0 && (
+    <>
+      <h2>Obyvatelé</h2>
+      <div class="grid2">
+        {h.residents.map((p) => (
+          <div class="card">
+            <h3>{p.person ? <PersonLink slug={p.person} /> : <>{p.name} {p.years && <span class="muted small">{p.years}</span>}</>}</h3>
+            {p.role && <p class="small"><strong>{p.role}</strong>{(p.since || p.until) && <span class="muted"> · v domě {p.since}–{p.until}</span>}</p>}
+            {p.facts.length > 0 && <ul class="facts small">{p.facts.map((f) => <li>{f}</li>)}</ul>}
+            {p.note && <p class="small muted">{p.note}</p>}
+            <p class="small"><span class={`chip ${statusClass(p.st)}`}>{p.status}</span><RecLinks ids={p.records} /></p>
+          </div>
+        ))}
+      </div>
+    </>
+  )}
+
+  {h.maps.length > 0 && (<><h2>Mapy dříve a dnes</h2><MapCompare maps={h.maps} /></>)}
+
+  {h.lat != null && (<><h2>Kde dům stojí dnes</h2><HouseLocator focus={h.slug} /></>)}
+
+  <h2>Prameny</h2>
+  {recs.length ? <div class="recs">{recs.map((r) => <Record id={r} showPeople />)}</div>
+    : <p class="muted">K tomuto domu zatím nemáme vlastní zápis. Další krok: pozemková kniha nebo katastr (pokyny v rodinném výzkumu).</p>}
+</Base>

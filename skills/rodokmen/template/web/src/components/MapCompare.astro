@@ -1,0 +1,60 @@
+---
+// Historické a dnešní mapy okolí domu vedle sebe; mapy se stejným výřezem (vyrez v data/domy.py) jde i prolínat.
+// Podle stránky se starými mapami ze skillu dejiny-domu (MIT).
+const { maps = [] } = Astro.props;
+const a = maps[0], b = maps[maps.length - 1];
+const src = (m) => `/mapy/${m.file}`;
+const label = (m) => `${m.year ? `${m.year} – ` : ''}${m.title}`;
+---
+{maps.length === 1 && (
+  <figure class="cmp-one">
+    <a href={src(a)} target="_blank" rel="noopener"><img src={src(a)} alt={label(a)} loading="lazy" /></a>
+    <figcaption class="small muted">{label(a)} · Zdroj: {a.source}{a.url && <> · <a href={a.url} target="_blank" rel="noopener">originál</a></>}</figcaption>
+  </figure>
+)}
+{maps.length > 1 && (
+  <section class="cmp" data-cmp data-maps={JSON.stringify(maps)}>
+    <p class="cmp-ctl">
+      <select data-a aria-label="levá mapa">{maps.map((m, i) => <option value={i} selected={i === 0}>{label(m)}</option>)}</select>
+      <select data-b aria-label="pravá mapa">{maps.map((m, i) => <option value={i} selected={i === maps.length - 1}>{label(m)}</option>)}</select>
+      <label class="cmp-mix" hidden={!(a.cut && a.cut === b.cut)}><input type="checkbox" data-mix /> prolnout</label>
+      <input type="range" min="0" max="100" value="50" data-r aria-label="prolnutí" hidden />
+    </p>
+    <div class="cmp-box cmp-side">
+      <figure><img data-ia src={src(a)} alt={label(a)} loading="lazy" /><figcaption class="small muted" data-ca>{label(a)} · Zdroj: {a.source}</figcaption></figure>
+      <figure><img data-ib src={src(b)} alt={label(b)} loading="lazy" /><figcaption class="small muted" data-cb>{label(b)} · Zdroj: {b.source}</figcaption></figure>
+    </div>
+    <p class="small muted">{a.cut && a.cut === b.cut ? 'Mapy mají stejný výřez – zaškrtněte „prolnout“ a posuvníkem je překryjte.' : 'Mapy porovnejte vedle sebe; výřezy se nemusí přesně krýt.'}
+      Kliknutím na mapu ji otevřete v plném rozlišení.</p>
+  </section>
+)}
+
+<script>
+  type M = { file: string; year: string; title: string; source: string; url: string; cut: string };
+  for (const s of document.querySelectorAll<HTMLElement>('[data-cmp]')) {
+    const maps: M[] = JSON.parse(s.dataset.maps!);
+    const a = s.querySelector<HTMLSelectElement>('[data-a]')!, b = s.querySelector<HTMLSelectElement>('[data-b]')!;
+    const ia = s.querySelector<HTMLImageElement>('[data-ia]')!, ib = s.querySelector<HTMLImageElement>('[data-ib]')!;
+    const ca = s.querySelector<HTMLElement>('[data-ca]')!, cb = s.querySelector<HTMLElement>('[data-cb]')!;
+    const mixBox = s.querySelector<HTMLElement>('.cmp-mix')!, mix = s.querySelector<HTMLInputElement>('[data-mix]')!;
+    const r = s.querySelector<HTMLInputElement>('[data-r]')!, box = s.querySelector<HTMLElement>('.cmp-box')!;
+    const label = (m: M) => `${m.year ? `${m.year} – ` : ''}${m.title} · Zdroj: ${m.source}`;
+    for (const img of [ia, ib]) img.addEventListener('click', () => window.open(img.src, '_blank', 'noopener'));
+    const update = () => {
+      const ma = maps[Number(a.value)], mb = maps[Number(b.value)];
+      ia.src = `/mapy/${ma.file}`; ib.src = `/mapy/${mb.file}`;
+      ia.alt = ca.textContent = label(ma); ib.alt = cb.textContent = label(mb);
+      const same = !!ma.cut && ma.cut === mb.cut;
+      mixBox.hidden = !same;
+      const on = same && mix.checked;
+      r.hidden = !on;
+      box.classList.toggle('cmp-side', !on);
+      box.classList.toggle('cmp-mixed', on);
+      ib.style.opacity = on ? String(Number(r.value) / 100) : '';
+    };
+    a.addEventListener('change', update);
+    b.addEventListener('change', update);
+    mix.addEventListener('change', update);
+    r.addEventListener('input', update);
+  }
+</script>

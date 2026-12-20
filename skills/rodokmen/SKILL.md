@@ -188,6 +188,13 @@ cadastral office for the land-book history (`reference/archive-requests.md` §6)
 current residents are living people: keep their names in local notes only. Family members found in the house join
 the tree as usual; everyone else stays in the house timeline with a source.
 
+Record each house in `data/domy.py` (format in the template file): owners, residents, events and house numbers over
+time, with `k=` linking people to `data/osoby.py`. `tools/domy.py mapy <key>` saves today's cadastre and the
+1920–34 military survey around the house into `mapy/` and prints the `mapy=[…]` lines. The website then gets a
+**Domy** page and one page per house: a "who was here when" chart, a timeline, an owner table, old and new maps side
+by side (overlaid with a slider when the cut-out is the same), and a "Domy" box on each linked ancestor's page.
+Run `tools/domy.py kontrola` before rebuilding the site (dom-sk.md §8).
+
 ## 4. Feedback to the skill maintainer
 
 Keep upstream's mechanism: generic lessons go to `poznamky_pro_skill.md` with no family data. When the user wants
@@ -209,7 +216,7 @@ original author: this fork is maintained separately.
 | `reference/names-dates-hu.md` | Hungarian orthography, Latin/HU/SK/DE name equivalents, alias/vulgo/house names, month names, status terms |
 | `reference/search-validation.md` | False-empty checks, coverage tiers, positive controls |
 | `reference/archive-requests.md` | Retention rules, payoff ranking, request hygiene, interviews, house-history letters (§6) |
-| `reference/dom-sk.md` | House history in Slovakia: parcel-anchored owner chain, house-number pitfalls, maps, `kataster_sk.py` |
+| `reference/dom-sk.md` | House history in Slovakia: parcel-anchored owner chain, house-number pitfalls, maps, `kataster_sk.py`, house pages (`data/domy.py`, `domy.py`) |
 | `reference/kniha.md` | Printed family book: variants, texts, biography rules, translation, page-number mechanics, printing |
 | `reference/upstream-skill.md` | Upstream 0.12.3 SKILL.md (Czech), verbatim: phases, tone, record write-up details |
 | upstream `matriky.md`, `portaly.md`, `metodika.md`, `data.md`, `web.md`, `pribehy.md`, `instalace.md`, `soukromi.md` | unchanged |

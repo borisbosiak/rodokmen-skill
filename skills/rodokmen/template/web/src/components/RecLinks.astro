@@ -1,0 +1,6 @@
+---
+// Odkazy na zápisy, které údaj dokládají („ · 20. 6. 1919“).
+import { records, href } from '../lib/data.js';
+const { ids = [] } = Astro.props;
+---
+{ids.filter((r) => records[r]).map((r) => <> · <a href={href.record(r)}>{records[r].kindName} {records[r].date}</a></>)}

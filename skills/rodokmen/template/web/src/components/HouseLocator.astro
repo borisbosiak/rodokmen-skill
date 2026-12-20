@@ -1,0 +1,35 @@
+---
+// Kde domy stojí dnes (Leaflet + OpenStreetMap). focus = adresa domu, který je na stránce hlavní.
+import 'leaflet/dist/leaflet.css';
+import { houses, href } from '../lib/data.js';
+const { focus = null, height = '360px' } = Astro.props;
+const list = Object.values(houses).filter((h) => h.lat != null && h.lon != null)
+  .map((h) => ({ lat: h.lat, lon: h.lon, title: h.title, name: h.name, url: href.house(h.slug), focus: h.slug === focus }));
+---
+{list.length > 0 && <div class="hloc" style={`height:${height}`} data-houses={JSON.stringify(list)}></div>}
+
+<script>
+  import L from 'leaflet';
+  const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  for (const el of document.querySelectorAll<HTMLElement>('.hloc')) {
+    const list = JSON.parse(el.dataset.houses!);
+    const map = L.map(el, { scrollWheelZoom: false });
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(map);
+    const pts: L.LatLngExpression[] = [];
+    for (const h of list) {
+      const m = L.circleMarker([h.lat, h.lon], { radius: h.focus ? 10 : 7, color: '#3b2e22', weight: 1,
+        fillColor: h.focus ? '#d7302a' : '#efb45f', fillOpacity: 0.9 }).addTo(map);
+      m.bindPopup(`<a href="${esc(h.url)}"><strong>${esc(h.title)}</strong></a>${h.name ? `<br>${esc(h.name)}` : ''}`);
+      pts.push([h.lat, h.lon]);
+    }
+    const f = list.find((h: { focus: boolean }) => h.focus);
+    if (f) map.setView([f.lat, f.lon], 17);
+    else map.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 17 });
+  }
+</script>
+
+<style is:global>
+  .hloc { width: 100%; border: 1px solid var(--line); border-radius: 12px; z-index: 0; }
+</style>

@@ -51,6 +51,20 @@ const path = [...p.path].reverse().filter(Boolean);
     )}
   </div>
 
+  {(p.houses ?? []).length > 0 && (
+    <>
+      <h2>Domy</h2>
+      <div class="grid2">
+        {p.houses.map((h) => (
+          <a class="card card-link" href={href.house(h.house)}>
+            <h3>{h.title}{h.name && <span class="muted"> – {h.name}</span>}</h3>
+            <p class="small muted">{h.roles.join(' a ')} domu</p>
+          </a>
+        ))}
+      </div>
+    </>
+  )}
+
   {p.side.length > 0 && (
     <>
       <h2>Příbuzní mimo přímou linii</h2>

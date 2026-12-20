@@ -5,6 +5,15 @@ skillu [sarsonj/rodokmen-skill](https://github.com/sarsonj/rodokmen-skill) (po �
 
 Projekt založený staršou verziou Claude sám ponúkne aktualizovať (spozná to podľa súboru `VERZE`).
 
+## Pripravuje sa (vetva dom-sk-2)
+
+**Nové**
+- Stránky domov na rodinnom webe: údaje v `data/domy.py` (vlastníci, obyvatelia, udalosti, čísla domu v čase,
+  mapy), stránka Domy a stránka každého domu s grafom „kto tu kedy bol“, časovou osou, tabuľkou vlastníkov
+  a porovnaním starej a dnešnej mapy (vedľa seba, pri rovnakom výreze aj prelínanie). Predok spojený s domom má
+  na svojej stránke odkaz na dom. Nástroj `tools/domy.py` (prehľad, kontrola, stiahnutie máp okolia domu).
+  Ukážkový projekt má dva vymyslené domy. Rozloženie stránky podľa skillu vzoha/dejiny-domu-skill (MIT).
+
 ## 1.1.0 – 19. 12. 2026
 
 **Nové**

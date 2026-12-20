@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import HouseLocator from '../components/HouseLocator.astro';
+import { houses, people, href } from '../lib/data.js';
+const list = Object.values(houses);
+const span = (h) => {
+  const ys = h.bars.rows.flatMap((r) => [r.start, r.open ? null : r.end]).filter(Boolean);
+  return ys.length ? `${Math.min(...ys)}–${Math.max(...ys)}` : '';
+};
+---
+<Base title="Domy">
+  <h1>Domy předků</h1>
+  <p class="lead">Domy, ve kterých předci žili: kdo je držel, kdo v nich bydlel a jak se okolí změnilo na mapách.</p>
+  {list.length === 0 && <p class="muted">Zatím žádné domy.</p>}
+  <div class="grid2">
+    {list.map((h) => (
+      <a class="card card-link" href={href.house(h.slug)}>
+        <h3>{h.title}{h.name && <span class="muted"> – {h.name}</span>}</h3>
+        {h.kind && <p class="small"><strong>{h.kind}</strong>{span(h) && <span class="muted"> · {span(h)}</span>}</p>}
+        {h.desc && <p class="small">{h.desc}</p>}
+        <p class="small muted">{h.owners.length} držitelů · {h.residents.length} obyvatel{h.maps.length > 0 && ` · ${h.maps.length} map`}
+          {h.people.length > 0 && <> · předci: {h.people.slice(0, 4).map((s) => people[s]?.name).filter(Boolean).join(', ')}{h.people.length > 4 && '…'}</>}</p>
+      </a>
+    ))}
+  </div>
+  {list.some((h) => h.lat != null) && (<><h2>Na mapě</h2><HouseLocator height="420px" /></>)}
+</Base>

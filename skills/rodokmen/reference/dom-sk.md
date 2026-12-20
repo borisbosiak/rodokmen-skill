@@ -66,7 +66,7 @@ vložka and deed collection usually reaches back to the 1850s–1890s in one ste
 
 | Map | How | Licence / use |
 |---|---|---|
-| Today's cadastre (registers C and E) | `kataster_sk.py mapa LAT LON --uloz pracovni/mapy` | ÚGKK SR, CC BY 4.0 – source line |
+| Today's cadastre (registers C and E) | `domy.py mapy <key>` (or `kataster_sk.py mapa LAT LON --uloz pracovni/mapy`) | ÚGKK SR, CC BY 4.0 – source line |
 | 3rd military survey, revised **1920–34** (ZBGIS layer HM_III_VM) | same command | ÚGKK SR, CC BY 4.0 – source line |
 | 1st–3rd military surveys, 1850s cadastre (Mapire / Hungaricana) | browser | Private site: source line (`sources-sk-hu.md` §5) |
 | Historical orthophoto **1949–52** (HOFM) | viewer only: mapy.tuzvo.sk/hofm | **Licensed: no reuse on the public internet**; describe it, don't copy it |
@@ -101,3 +101,25 @@ Put the same cut-out (same centre and radius) side by side: today's parcel, the 
 
 Templates in `archive-requests.md` §6: district cadastral office (LV history, vložka, deed collection, ROEP),
 ÚAGK (map sheet and house-owner list for the k. ú.), SNA / ŠA (estate fond, confiscation files).
+
+## 8. The house on the family website
+
+Houses live in `data/domy.py` (an empty template with the field list is created with every project; the sample
+project `novy_projekt.py --ukazka` has two invented houses). One entry per house, keyed by a short id such as
+`"obec-a-120"`, which becomes the page address `/dum/obec-a-120/`:
+
+- `adresa`, `nazev`, `obec`, `druh`, `popis`, `lat`/`lon`, `parcela` – what the page header shows. Never put the
+  title-sheet (LV) number or today's owners on the page.
+- `cisla` – house numbers over time, `("1784", "č. 45")`, `("od 1850", "súp. č. 120")`.
+- `drzitele` – owners: `n`, `od`, `do`, `jak` (purchase, inheritance, marriage), `st`, `r`. An owner without `do`
+  holds the house until the next owner's `od`.
+- `obyvatele` – residents: `n`, `od`/`do` or life years `y`, `role`. Use `k=<Kekulé number>` on owners and
+  residents who are in `data/osoby.py`: the person page then links to the house and the house page to the person.
+- `udalosti` – events (`rok`, `text`, `st`, `r`, `zdroj`): fire, rebuilding, land reform, census counts.
+- `mapy` – files in `mapy/` with `rok`, `nazev`, `zdroj` (required: it is the source line under the map) and
+  `vyrez`. Cut-outs with the same `vyrez` (same centre and radius, as `domy.py mapy` makes them) can be overlaid with
+  a slider; others are shown side by side only.
+
+`python3 -I tools/domy.py kontrola` reports typos in field names, unknown people or record keys, owners whose end
+is before their start, entries with no year, and missing map files or sources. `export_web.py` prints the same
+warnings and leaves out maps whose file is missing. The page layout follows *dejiny-domu*'s house page (MIT).

@@ -2,8 +2,8 @@
 """Export dat rodokmenu (data/*) do webu ve složce web/.
 
 Čte data/osoby.py, data/zaznamy.json, data/svazky.json, data/prepisy.json, data/zvyrazneni.json,
-data/mista.json, data/web.json, data/dokumenty.json a markdownové poznámky. Zapisuje
-web/src/data/site.json, web/src/generated/*, web/public/{img,zdroje}, web/public/prihlaseni.html,
+data/mista.json, data/web.json, data/dokumenty.json, data/domy.py (nepovinné, mapy ze složky mapy/) a markdownové
+poznámky. Zapisuje web/src/data/site.json, web/src/generated/*, web/public/{img,zdroje,mapy}, web/public/prihlaseni.html,
 web/nginx.conf, web/apache.htaccess a web/netlify/edge-functions/brana.js.
 
 Spouští se z web/ příkazem `npm run data` (nebo přímo `python3 -I tools/export_web.py`, na Windows `python -I -X utf8 …`).
@@ -21,6 +21,9 @@ DATA = os.path.join(ROOT, "data")
 WEB = os.path.join(ROOT, "web")
 VYREZY = os.path.join(ROOT, "vyrezy")      # výřezy zápisů a dokumentů (asi 1800 px) – zobrazují se na webu
 ZDROJE = os.path.join(ROOT, "zdroje")      # tytéž výřezy v plném rozlišení (proklik)
+MAPY = os.path.join(ROOT, "mapy")          # staré a dnešní mapy okolí domů (data/domy.py → mapy=[…])
+sys.path.insert(0, TOOLS)
+import domy  # noqa: E402  – stránky domů (tools/domy.py)
 
 LINE_COLORS = {8: "#EFB45F", 9: "#F09A78", 10: "#E58AA6", 11: "#B99AE0",
                12: "#86B8E8", 13: "#6FCBB9", 14: "#9CD17A", 15: "#D3D46A"}
@@ -384,11 +387,32 @@ def main():
                        records=[r for r in h.get("zaznamy", []) if r in recs])
                   for h in ns["HYPOTEZY"] if isinstance(h, dict)]   # jiný zápis hlásí kontrola.py
 
+    try:
+        D = domy.nacti(os.path.join(DATA, "domy.py"))
+    except domy.Chyba as e:
+        sys.exit(f"CHYBA: {e}")
+    for c in domy.kontrola(D, P, set(recs), MAPY):
+        print(f"POZOR: data/domy.py – {c}")
+    houses = domy.pro_web(D, slugs, set(recs), P=P)
+    for s, hs in domy.domy_osob(houses).items():
+        if s in people:
+            people[s]["houses"] = hs
+    for p in people.values():
+        p.setdefault("houses", [])
+    for h in houses.values():   # mapa, která ve složce mapy/ chybí, by na webu byla rozbitý obrázek
+        h["maps"] = [m for m in h["maps"] if os.path.exists(os.path.join(MAPY, m["file"]))]
+    house_refs = {}
+    for h in houses.values():
+        for r in h["records"]:
+            house_refs.setdefault(r, []).append(h["slug"])
+    for r in records:
+        r["houses"] = house_refs.get(r["key"], [])
+
     has_story = os.path.exists(os.path.join(DATA, "pribeh.md"))
     public_cfg = {k: v for k, v in cfg.items() if k != "prihlaseni"}
     public_cfg["maPribeh"] = has_story
     site = dict(config=public_cfg, places=places, root=slugs[1], aliases={a: slugs[a] for a in SAME}, people=people,
-                families=families, records=records, lines=lines,
+                families=families, records=records, lines=lines, houses=houses,
                 issues=[dict(title=i, text="") if isinstance(i, str) else dict(title=i[0], text=i[1]) for i in ISSUES
                         if isinstance(i, str) or (isinstance(i, (tuple, list)) and len(i) == 2)],   # jiné hlásí kontrola.py
                 stats=stats, hypotheses=hypotheses,
@@ -432,16 +456,30 @@ def main():
                 continue
             shutil.copy2(src, dst)
             copied += 1
-    print(f"{len(people)} osob, {len(families)} rodin, {len(records)} zápisů, {len(lines)} rodů, {len(places)} míst; "
+    mapy_web = os.path.join(WEB, "public", "mapy")
+    chtene = {m["file"] for h in houses.values() for m in h["maps"]}
+    if chtene or os.path.isdir(mapy_web):
+        os.makedirs(mapy_web, exist_ok=True)
+        for f in os.listdir(mapy_web):   # mapa vyřazená z data/domy.py nemá na webu zůstat
+            if f not in chtene:
+                os.remove(os.path.join(mapy_web, f))
+        for f in chtene:
+            src, dst = os.path.join(MAPY, f), os.path.join(mapy_web, f)
+            if not os.path.exists(dst) or os.path.getmtime(src) > os.path.getmtime(dst):
+                shutil.copy2(src, dst)
+                copied += 1
+    print(f"{len(people)} osob, {len(families)} rodin, {len(records)} zápisů, {len(lines)} rodů, {len(places)} míst, "
+          f"{len(houses)} domů; "
           f"zkopírováno {copied} obrázků; přihlášení {'zapnuté' if gated else 'VYPNUTÉ (web je otevřený)'}")
 
     # odkazy v textech, které nikam nevedou (adresa osoby se změní třeba doplněním roku narození: jan-novak → jan-novak-1798)
-    targets = dict(osoba=people, zdroj=recs, rod=lines, rodina=families)
+    targets = dict(osoba=people, zdroj=recs, rod=lines, rodina=families, dum=houses)
     texts = {f: open(os.path.join(gen_dir, f), encoding="utf-8").read() for f in ("pribeh.md", "zajimavosti.md")}
     texts["web.json"] = json.dumps(cfg, ensure_ascii=False)
     texts["osoby.py (hypotézy)"] = json.dumps(hypotheses, ensure_ascii=False)
+    texts["domy.py"] = json.dumps(houses, ensure_ascii=False)
     broken = [(f, m.group(0)) for f, t in texts.items()
-              for m in re.finditer(r"/(osoba|zdroj|rod|rodina)/([^/\s)\"'#?<>\]]+)", t) if m.group(2) not in targets[m.group(1)]]
+              for m in re.finditer(r"/(osoba|zdroj|rod|rodina|dum)/([^/\s)\"'#?<>\]]+)", t) if m.group(2) not in targets[m.group(1)]]
     for f, link in dict.fromkeys(broken):
         print(f"POZOR: nefunkční odkaz {link}/ v {f} – oprav ho (adresy stránek jsou ve web/src/data/site.json)")
 
