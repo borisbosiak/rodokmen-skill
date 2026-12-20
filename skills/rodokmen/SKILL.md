@@ -38,8 +38,12 @@ description: >
    user's fresh OK. See `reference/access-policy.md`.
 6. **Never send, publish or create accounts.** Letters, e-mails, issues, deploys and sign-ups are drafted only.
    The user sends or approves them in the same session.
-7. **Living people:** name and birth year at most on the web. Run the redaction pre-flight before anything leaves
-   the machine (`soukromi.md` + `reference/evidence.md` §8).
+7. **Living people: the project decides.** At setup, ask the user what living relatives may show, and store the
+   answer as `"zijici"` in `data/web.json`: `"jmeno"` (name and birth year only, the upstream default) or `"udaje"`
+   (all their data). Data, website and book follow it (the book's own `zijici` can differ per variant);
+   `tools/rozpory.py` flags living details only under `"jmeno"`. Street addresses and phone numbers stay off the
+   web either way. Run the redaction pre-flight before anything leaves the machine (`soukromi.md` +
+   `reference/evidence.md` §8).
 8. **Don't stop after one round.** Keep going branch by branch until each open end has a logged reason in the
    exhaustion ledger, or only the user can unblock it. Report briefly *while* continuing. See
    `reference/exhaustion-ledger.md`.

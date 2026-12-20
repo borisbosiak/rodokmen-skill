@@ -16,6 +16,9 @@ Projekt založený staršou verziou Claude sám ponúkne aktualizovať (spozná 
   prob-low, najstaršia generácia bez roku, žijúci s viac než menom a rokom, texty knihy, ktoré odporujú dátam
   (✓ a „Pravdepodobne“, „doložený“ pri prob, „trikrát“, iný deň narodenia). Spúšťa ju `kontrola.py` na konci kola
   a `kniha.py` pred každou stavbou.
+- Žijúci príbuzní: o tom, čo o nich smie byť v dátach a na webe, rozhoduje projekt – pri zakladaní sa Claude
+  spýta a odpoveď uloží ako `"zijici"` do `data/web.json` (`"jmeno"` len meno a rok, `"udaje"` všetky údaje).
+  Kontrola rozporov hlási podrobnosti o žijúcich len pri `"jmeno"`; kniha berie túto voľbu ako predvolenú.
 - Pravidlo „najprv online kroky“: pred hlásením „čo zostáva“ urobiť všetky online kroky, ktoré nepotrebujú
   rozhodnutie používateľa; v zozname zostane len to, čo potrebuje jeho alebo návštevu archívu.
 

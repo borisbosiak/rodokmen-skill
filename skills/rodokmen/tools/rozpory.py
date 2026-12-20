@@ -11,10 +11,12 @@ Hlídá:
   SAME     osoba v rodokmenu vícekrát: alias s jiným stavem, roky, jménem nebo sňatkem než kanonické číslo
   STAV     starý zápis prob-low (st="prob" + značka v poznámce), slova o nízké jistotě u prob, fam se zápisem z matriky
   ROK      nejstarší generace bez roku (kniha by jako „nejstarší“ vzala mladšího předka s rokem)
-  ŽIJÍCÍ   žijící lidé s víc než jménem a rokem narození (fakta, SIDE, datum sňatku u zemřelého partnera)
+  ŽIJÍCÍ   jen když projekt zvolil "zijici": "jmeno" (data/web.json, jinak kniha/varianty.json): žijící lidé
+           s víc než jménem a rokem narození. Při "udaje" nebo bez nastavení se nehlásí nic – co o žijících
+           smí do dat a na web, rozhoduje uživatel (SKILL.md, pravidlo 7).
   KNIHA    texty knihy: ✓ (doc) a „Pravdepodobne:“, „doložený“ u ne-doc osoby, „dvakrát/trikrát“ vs SAME,
            jiný den narození v životopise než v datech
-Návratový kód 1, když je co opravit (ŽIJÍCÍ, SAME se stavem, KNIHA); jinak 0.
+Návratový kód 1, když je co opravit (ŽIJÍCÍ při "jmeno", SAME se stavem, KNIHA); jinak 0.
 """
 import datetime, glob, json, os, re, sys
 
@@ -230,9 +232,27 @@ def kontrola_knihy(P, SAME, texty):
     return out
 
 
+def nastaveni_zijicich(root):
+    """Co projekt zvolil pro žijící: "jmeno" (jen jméno a rok), "udaje" (všechny údaje), None (nezvoleno).
+    Čte data/web.json, pak kniha/varianty.json (klíč "zijici" nebo "zijuci")."""
+    for cesta in (os.path.join(root, "data", "web.json"), os.path.join(root, "kniha", "varianty.json")):
+        try:
+            cfg = json.load(open(cesta, encoding="utf-8-sig"))
+        except (OSError, ValueError):
+            continue
+        v = str(cfg.get("zijici") or cfg.get("zijuci") or "").strip().lower()
+        if v in ("jmeno", "meno"):
+            return "jmeno"
+        if v == "udaje":
+            return "udaje"
+    return None
+
+
 def kontrola(root):
     P, SIDE, SAME, druhy = nacti(root)
-    nalezy = kontrola_same(P, SAME) + kontrola_stavu(P, druhy) + kontrola_roku(P, SAME) + kontrola_zijicich(P, SIDE)
+    nalezy = kontrola_same(P, SAME) + kontrola_stavu(P, druhy) + kontrola_roku(P, SAME)
+    if nastaveni_zijicich(root) == "jmeno":
+        nalezy += kontrola_zijicich(P, SIDE)
     nalezy += kontrola_knihy(P, SAME, texty_knihy(root))
     return [dict(druh=d, oprava=o, text=t) for d, o, t in nalezy]
 

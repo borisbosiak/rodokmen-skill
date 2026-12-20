@@ -94,6 +94,29 @@ json.dump({"4": "Ivan Novák sa narodil 5. apríla 1930 v Obci A. Pravdepodobne:
 open(os.path.join(tmp, "kniha", "texty", "rody", "8.md"), "w", encoding="utf-8").write(
     "Najstarší doložený predok je [[17|Hana Hlavná]]. Doložený je aj [[16|Viktor]].\n")
 
+
+
+def spust():
+    r = subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(TOOLS, "rozpory.py"), "--json"],
+                       capture_output=True, text=True, encoding="utf-8", cwd=tmp)
+    return r, json.loads(r.stdout or "[]")
+
+
+# nastavení žijících: bez volby a při "udaje" se žijící nehlásí; při "jmeno" ano (SKILL.md pravidlo 7)
+WEB = os.path.join(tmp, "data", "web.json")
+_, bez = spust()
+ok("žijící: bez nastavení se nehlásí", not [n for n in bez if n["druh"] == "ŽIJÍCÍ"], bez)
+json.dump({"zijici": "udaje"}, open(WEB, "w", encoding="utf-8"))
+_, udaje = spust()
+ok("žijící: \"udaje\" se nehlásí", not [n for n in udaje if n["druh"] == "ŽIJÍCÍ"], udaje)
+os.remove(WEB)
+os.makedirs(os.path.join(tmp, "kniha"), exist_ok=True)
+json.dump({"zijuci": "meno", "varianty": {}}, open(os.path.join(tmp, "kniha", "varianty.json"), "w", encoding="utf-8"))
+_, z_knihy = spust()
+ok("žijící: volba z kniha/varianty.json (\"meno\")", [n for n in z_knihy if n["druh"] == "ŽIJÍCÍ"], z_knihy)
+os.remove(os.path.join(tmp, "kniha", "varianty.json"))
+json.dump({"zijici": "jmeno"}, open(WEB, "w", encoding="utf-8"))
+
 r = subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(TOOLS, "rozpory.py"), "--json"],
                    capture_output=True, text=True, encoding="utf-8", cwd=tmp)
 try:

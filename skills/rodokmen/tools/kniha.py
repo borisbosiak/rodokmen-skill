@@ -182,7 +182,12 @@ def nacitaj_konfig():
     k.setdefault("jazyk_dat", "cs")
     k.setdefault("uroven_rodu", 5)
     k.setdefault("informatori", [])
-    k.setdefault("zijici", "jmeno")   # žijící v knize: "jmeno" (jen jméno a rok) nebo "udaje" (fakta bez adres a telefonů)
+    try:   # výchozí volba pro žijící = volba projektu v data/web.json (SKILL.md pravidlo 7), jinak "jmeno"
+        web = json.load(open(os.path.join(ROOT, "data", "web.json"), encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        web = {}
+    k.setdefault("zijici", web.get("zijici") if web.get("zijici") in ("jmeno", "udaje") else "jmeno")
+    # žijící v knize: "jmeno" (jen jméno a rok) nebo "udaje" (fakta bez adres a telefonů)
     return k
 
 
