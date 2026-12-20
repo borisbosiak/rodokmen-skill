@@ -5,9 +5,14 @@ skillu [sarsonj/rodokmen-skill](https://github.com/sarsonj/rodokmen-skill) (po �
 
 Projekt založený staršou verziou Claude sám ponúkne aktualizovať (spozná to podľa súboru `VERZE`).
 
-## Pripravuje sa (vetvy dom-sk-2 a jistota)
+## Pripravuje sa (vetvy dom-sk-2, jistota a dom-existencia)
 
 **Nové**
+- Stojí dom dodnes? Nový krok v režime domov (`reference/dom-sk.md` §4a): dnešná budova so starým súpisným číslom
+  (`kataster_sk.py supisne`, len budova a parcela, nikdy vlastníci), staré mapy cez dnešné parcely v rovnakom výreze
+  a ortofotomapy (`kataster_sk.py ortofoto`: dnešná ZBGIS na stiahnutie, historická z roku 1949 len odkaz na
+  prezeranie). Výsledok – stojí / pravdepodobne / nahradený / zanikol / nevieme – sa zapisuje do poľa `existencia`
+  v `data/domy.py` a ukáže sa na stránke domu aj v zozname domov.
 - Jedna definícia istoty pre výskum, web aj knihu: `reference/certainty.md` (doc, prob, prob-low, fam, mh, unk;
   doc aj vtedy, keď sa zápis prečítaný na snímke zhoduje s rodinnými dokladmi). `prob-low` je skutočná hodnota
   `st`; starý zápis (prob + značka v poznámke) nástroje ešte čítajú. Spoločný pomocník `tools/jistota.py` (stav,
