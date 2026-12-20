@@ -102,6 +102,14 @@ Put the same cut-out (same centre and radius) side by side: today's parcel, the 
 Templates in `archive-requests.md` §6: district cadastral office (LV history, vložka, deed collection, ROEP),
 ÚAGK (map sheet and house-owner list for the k. ú.), SNA / ŠA (estate fond, confiscation files).
 
+## 7a. Before you report
+
+Do every online step that needs no decision from the user before writing "what's left" (SKILL.md rule 9): the
+census sheets for the address (Slovakiana 1930/1940, FamilySearch 1869), archive inventories published as PDF
+(`pdftotext` and grep for the village), the old maps (`domy.py mapy`), Hungaricana map descriptions under the
+Hungarian and German village names. "What's left" holds only what needs the user or an archive visit: sending the
+letters in §7, questions to the family, paid map scans, the land book at the district cadastral office.
+
 ## 8. The house on the family website
 
 Houses live in `data/domy.py` (an empty template with the field list is created with every project; the sample

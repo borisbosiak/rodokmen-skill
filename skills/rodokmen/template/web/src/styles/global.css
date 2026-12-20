@@ -47,6 +47,7 @@ main.wider { max-width: none; }   /* mapa: přes celou šířku okna (Česko a S
 .chip .dot { width: 0.7rem; height: 0.7rem; border-radius: 50%; display: inline-block; }
 .st-doc { background: #e3f0e3; color: var(--doc); }
 .st-prob, .st-mh { background: #f8ecd2; color: var(--prob); }
+.st-plow { background: #f4eee2; color: #8a7a5e; border: 1px dashed #c9b896; }
 .st-fam { background: #e6eef6; color: #3e6488; }
 .st-unk { background: #eeeae3; color: var(--unk); }
 
@@ -59,7 +60,7 @@ main.wider { max-width: none; }   /* mapa: přes celou šířku okna (Česko a S
 
 .person-link { text-decoration: none; }
 .person-link .yrs { color: var(--muted); font-size: 0.88em; margin-left: 0.3em; white-space: nowrap; }
-.person-link.prob .nm, .person-link.mh .nm { font-style: italic; }
+.person-link.prob .nm, .person-link.mh .nm, .person-link.prob-low .nm { font-style: italic; }
 
 /* records */
 .recs { display: grid; gap: 1rem; }

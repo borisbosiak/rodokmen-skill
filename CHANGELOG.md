@@ -5,9 +5,23 @@ skillu [sarsonj/rodokmen-skill](https://github.com/sarsonj/rodokmen-skill) (po �
 
 Projekt založený staršou verziou Claude sám ponúkne aktualizovať (spozná to podľa súboru `VERZE`).
 
-## Pripravuje sa (vetva dom-sk-2)
+## Pripravuje sa (vetvy dom-sk-2 a jistota)
 
 **Nové**
+- Jedna definícia istoty pre výskum, web aj knihu: `reference/certainty.md` (doc, prob, prob-low, fam, mh, unk;
+  doc aj vtedy, keď sa zápis prečítaný na snímke zhoduje s rodinnými dokladmi). `prob-low` je skutočná hodnota
+  `st`; starý zápis (prob + značka v poznámke) nástroje ešte čítajú. Spoločný pomocník `tools/jistota.py` (stav,
+  rok narodenia s odhadom pre predkov bez roku, osoby v rodokmeni viackrát).
+- Kontrola rozporov `tools/rozpory.py`: alias s iným stavom, rokmi alebo sobášom než hlavné číslo, starý zápis
+  prob-low, najstaršia generácia bez roku, žijúci s viac než menom a rokom, texty knihy, ktoré odporujú dátam
+  (✓ a „Pravdepodobne“, „doložený“ pri prob, „trikrát“, iný deň narodenia). Spúšťa ju `kontrola.py` na konci kola
+  a `kniha.py` pred každou stavbou.
+- Pravidlo „najprv online kroky“: pred hlásením „čo zostáva“ urobiť všetky online kroky, ktoré nepotrebujú
+  rozhodnutie používateľa; v zozname zostane len to, čo potrebuje jeho alebo návštevu archívu.
+
+**Zmeny**
+- Kniha: stav berie z `jistota.py` (už nehádá „málo isté“ zo slov v poznámke), pri predkovi viac ako dvakrát píše
+  počet. Web a GEDCOM poznajú `prob-low`.
 - Stránky domov na rodinnom webe: údaje v `data/domy.py` (vlastníci, obyvatelia, udalosti, čísla domu v čase,
   mapy), stránka Domy a stránka každého domu s grafom „kto tu kedy bol“, časovou osou, tabuľkou vlastníkov
   a porovnaním starej a dnešnej mapy (vedľa seba, pri rovnakom výreze aj prelínanie). Predok spojený s domom má

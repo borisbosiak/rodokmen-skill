@@ -8,7 +8,8 @@ reverse, and a back page last.
 ## What is in the book
 
 1. Cover (an old map or photo), title page with counts, contents with real page numbers.
-2. **How to read this book** – intro text, the evidence marks (✓ `doc`, ≈ `prob`, ? `prob-low`, ◆ `fam`) and a
+2. **How to read this book** – intro text, the evidence marks (✓ `doc`, ≈ `prob`, ? `prob-low`, ◆ `fam`; defined in
+   `reference/certainty.md`, read through `tools/jistota.py`) and a
    half-circle fan chart to 6 generations, coloured by status.
 3. **Where we come from** – one section per branch: an ancestor at absolute generation `uroven_rodu` (default 5
    = Kekulé 32–63, the same keys for every variant). Each has hand-written text from `kniha/texty/rody/<n>.md` or a

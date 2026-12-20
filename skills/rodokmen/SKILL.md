@@ -23,9 +23,13 @@ description: >
 1. **Language.** Answer in the user's language. Quote records verbatim in their own language and script, and keep
    the transcription separate from the translation. Tool messages may stay Czech.
 2. **Nothing is a fact until it has been read on the image by the main session.** Index hits, AI transcripts,
-   helper readings and online trees are pointers. See `reference/evidence.md`.
+   helper readings and online trees are pointers. A fact is `doc` when an entry read on the image states it, **or**
+   when an entry read on the image agrees with family documents, a family book or family memory and together they
+   identify the person; family sources alone are `fam`. Don't lower such a `doc` again without a real conflict.
+   The one definition for research, web and book is `reference/certainty.md`.
 3. **Certainty is per fact and per parent link, not only per person.** Use `doc · prob · prob-low · fam · mh ·
-   unk`, plus SPORNÉ (disputed: kept, never built on). A link is never stronger than its weakest edge.
+   unk` (`prob-low` is a real value of `st`), plus SPORNÉ (disputed: kept, never built on). A link is never
+   stronger than its weakest edge. Tools read the status only through `tools/jistota.py`.
 4. **Every search is logged, including failures, with the exact range read.** A negative without a range doesn't
    exist. An index "not found" is not a negative until the pages were read. See `reference/search-validation.md`.
 5. **Be gentle with sources.** All network access goes through the brake (`tools/slusne.py`). FamilySearch has a
@@ -39,6 +43,11 @@ description: >
 8. **Don't stop after one round.** Keep going branch by branch until each open end has a logged reason in the
    exhaustion ledger, or only the user can unblock it. Report briefly *while* continuing. See
    `reference/exhaustion-ledger.md`.
+9. **Online steps first, then the list.** Before reporting what's left, do every online step that needs no decision
+   from the user: census and register images already identified, archive inventories published as PDF, old maps,
+   online newspapers and the other free sources in the recipe. The "what's left" list holds only what needs the
+   user (questions to the family, sending letters, a login, paid access, a choice between options) or a visit to an
+   archive. A list of cheap online steps the session could have done itself is not a report.
 
 ## 1. Start of every conversation
 
@@ -97,7 +106,10 @@ Phase 2 is a loop of **rounds**. Each round does the following:
 7. **Mark** theory results and ledger cells. If a new kind of search worked, add it to the recipe as the next
    R-number and **sweep it across all open ends**.
 8. **Close the round:**
-   - `kontrola.py`;
+   - do the remaining online steps first (rule 9), then report;
+   - `kontrola.py` (it also runs `tools/rozpory.py`: aliases out of step, old `prob-low` tags, yearless oldest
+     generation, living people with details, book texts that contradict the data). Fix the "OPRAVIT" lines or
+     list them for the user;
    - update HYPOTEZY boxes and fun facts;
    - rebuild the local web;
    - fix broken links;
@@ -178,6 +190,11 @@ the optional closing chapters "Rodina dnes" (the reader's descendants and siblin
 the reader's memories). "Rodina dnes" needs partners, children and years of the living family, so collect them in
 Phase 1 when a book is likely.
 
+`kniha.py` runs `tools/rozpory.py` before every build. Fix or show the user every "OPRAVIT" line first: a ✓
+biography that ends "Pravdepodobne", "doložený" for a `prob` person, "trikrát" for someone who is in the tree twice,
+a birth date that differs from the data. Statuses, birth years (with estimates for yearless ancestors) and duplicate
+people come from `tools/jistota.py`, as in research and on the web (`reference/certainty.md`).
+
 ### 3.7 House history (Slovakia)
 
 When the user asks about a **house** (who built or owned it, who lived there, what stood there before), switch to
@@ -205,6 +222,7 @@ original author: this fork is maintained separately.
 
 | File | Contents |
 |---|---|
+| `reference/certainty.md` | **The one definition of doc / prob / prob-low / fam / mh / unk** (incl. the family-documents rule), duplicates, birth-year estimates, wording; read by research, web and book |
 | `reference/evidence.md` | Ratings per fact/link, independence groups, citations, reading protocol, age rules, identity, conflicts, privacy pre-flight |
 | `reference/recipe.md` | R1–R38b strategies, cost ladder, stalled-line playbook, K-series enrichment |
 | `reference/exhaustion-ledger.md` | Grid, legend, generator, closing order, stop rule |

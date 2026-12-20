@@ -27,7 +27,10 @@ pak konec `research_log.md` a sekci „Rozpracováno“.
 
 ## Pravidla
 1. Než něco ohlásím jako nové, prohledám `osoby.py`, `zaznamy.json` a `research_log.md` (jméno, místo, rok).
-2. Údaj je „doloženo“ (doc) jen tehdy, když jsem ho přečetl přímo na snímku. Čtení od pomocníků ověřím sám.
+2. Údaj je „doloženo“ (doc), když jsem ho přečetl přímo na snímku – **nebo** když se rodinné doklady / rodinná kniha / paměť
+   shodují se zápisem přečteným na snímku a spolu osobu jednoznačně určují. Vazbu nesenou jen rodinou značím „fam“. Takové
+   „doc“ bez skutečného rozporu zpět nesnižuji. Málo jistou vazbu značím st="prob-low". Čtení od pomocníků ověřím sám.
+   (Jedna definice pro výzkum, web i knihu: reference/certainty.md ve skillu.)
 3. Každé hledání (i neúspěšné) zapíšu do `research_log.md`.
 4. Nejistá čtení označím (?) – nic nedomýšlím.
 5. Ke každému novému zápisu: výřez (`tools/vyrez.py`), rámeček (`tools/ramecek.py`) a přepis s překladem.

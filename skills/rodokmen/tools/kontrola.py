@@ -5,7 +5,7 @@ Použití: kontrola.py
 Vypíše CHYBY (rozbijí web nebo jsou věcně špatně) a UPOZORNĚNÍ (něco chybí, doplnit).
 Návratový kód 1, pokud jsou chyby.
 """
-import datetime, json, os, re, sys, unicodedata
+import datetime, json, os, re, sys, unicodedata, subprocess
 if sys.argv[1:2] in (["-h"], ["--help"]):   # nápověda místo pádu
     sys.exit(__doc__.strip())
 for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (cp1250 neumí třeba „→“)
@@ -60,7 +60,7 @@ def main():
         if k > 1 and k // 2 not in P and k not in SAME:
             warn.append(f"osoba {k} ({p.get('n')}): v rodokmenu chybí její dítě {k // 2} – je číslo správně?")
         st = p.get("st", "unk")
-        if st not in ("doc", "prob", "fam", "mh", "unk"):
+        if st not in ("doc", "prob", "prob-low", "fam", "mh", "unk"):   # reference/certainty.md
             err.append(f"osoba {k}: neznámý stav '{st}'")
         for r in p.get("r", []):
             if r not in keys:
@@ -392,6 +392,11 @@ def main():
         print("informace:", i)
     if not err and not warn:
         print("Vše v pořádku.")
+    rozpory = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rozpory.py")
+    if os.path.exists(rozpory):   # rozpory mezi daty, webem a knihou (reference/certainty.md) – po každém kole
+        print("\n— rozpory (tools/rozpory.py) —")
+        sys.stdout.flush()
+        subprocess.run([sys.executable, "-I", "-X", "utf8", rozpory], cwd=os.path.dirname(DATA))
     sys.exit(1 if err else 0)
 
 

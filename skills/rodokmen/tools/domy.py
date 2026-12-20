@@ -25,7 +25,8 @@ for _s in (sys.stdout, sys.stderr):
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
 MAPY = os.path.join(ROOT, "mapy")
-STAVY = {"doc": "doloženo pramenem", "lit": "z literatury", "prob": "pravděpodobné", "fam": "údaj od rodiny",
+STAVY = {"doc": "doloženo pramenem", "lit": "z literatury", "prob": "pravděpodobné", "prob-low": "málo jisté",
+         "fam": "údaj od rodiny",
          "mh": "jen z cizího rodokmenu", "unk": "neznámé"}
 POLE_DOMU = {"nazev", "adresa", "obec", "druh", "st", "popis", "lat", "lon", "parcela", "cisla", "udalosti",
              "drzitele", "obyvatele", "mapy", "note", "r", "poradi"}

@@ -21,6 +21,8 @@ for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows
         _s.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import jistota  # noqa: E402  – stav, rok narození a osoby vícekrát podle reference/certainty.md
 KN = os.path.join(ROOT, "kniha")
 TEXTY = os.path.join(KN, "texty")
 VYSTUP = os.path.join(KN, "vystup")
@@ -81,7 +83,7 @@ T = {
                 "<i>n</i> má číslo 2<i>n</i>, matka 2<i>n</i>+1.",
   gen={1: "Rodiče", 2: "Prarodiče", 3: "Praprarodiče", 4: "Prapraprarodiče"}, gen_n="{g}. pokolení",
   gen_pod="{n} předků, narozeni zhruba {a}–{b}",
-  dvakrat="v rodokmenu dvakrát", jeho="jeho", jej="její", syn="syn", dcera="dcera",
+  dvakrat="v rodokmenu dvakrát", vickrat="v rodokmenu {n}×", jeho="jeho", jej="její", syn="syn", dcera="dcera",
   zije="Žijící osoba – v knize uvádíme jen jméno a rok narození.", narozeni="narození: ",
   k_dnes="Rodina dnes", k_muj="Můj příběh",
   muj_uvod="Tyto stránky jsou pro vás. Zapište, co si pamatujete – jednou to budou číst ti, kdo přijdou po vás.",
@@ -136,7 +138,7 @@ T = {
                 "<i>n</i> má číslo 2<i>n</i>, matka 2<i>n</i>+1.",
   gen={1: "Rodičia", 2: "Starí rodičia", 3: "Prastarí rodičia", 4: "Praprastarí rodičia"}, gen_n="{g}. pokolenie",
   gen_pod="{n} predkov, narodení zhruba {a}–{b}",
-  dvakrat="v rodokmeni dvakrát", jeho="jeho", jej="jej", syn="syn", dcera="dcéra",
+  dvakrat="v rodokmeni dvakrát", vickrat="v rodokmeni {n}×", jeho="jeho", jej="jej", syn="syn", dcera="dcéra",
   zije="Žijúca osoba – v knihe uvádzame len meno a rok narodenia.", narozeni="narodenie: ",
   k_dnes="Rodina dnes", k_muj="Môj príbeh",
   muj_uvod="Tieto strany sú pre vás. Zapíšte, čo si pamätáte – raz to budú čítať tí, čo prídu po vás.",
@@ -221,11 +223,9 @@ def gen(n):
 
 
 def stav(p):
-    s = p.get("st", "unk")
-    if s == "prob" and re.search(r"PROB-LOW|prob-low|SPORNÉ|jen možné|len možné|JEN MOŽNÉ|LEN MOŽNÉ|málo jist|málo ist",
-                                 p.get("note", "")[:400] + " " + " ".join(p.get("f", []))):
-        return "plow"
-    return s if s in ST_ZNAK else "unk"
+    """Stav podle reference/certainty.md (tools/jistota.py); „plow“ je jen vnitřní klíč knihy pro prob-low."""
+    s = jistota.stav(p)
+    return "plow" if s == "prob-low" else s
 
 
 def zije(p):
@@ -315,7 +315,12 @@ class Kniha:
         if not self.osoby:
             sys.exit(f"{vid}: osoba č. {self.ego} nemá v data/osoby.py žádné předky")
         self.mnoz = set(self.osoby)
-        self.dvakrat = {c for a, c in alias.items() if v_strome(a, self.ego)}
+        # kolikrát stojí předek v tomto stromu (kanonické číslo + aliasy pod výchozí osobou knihy)
+        self.dvakrat = {}
+        for c, sloty in jistota.vyskyty(alias).items():
+            n = sum(1 for s in sloty if v_strome(s, self.ego))
+            if n > 1:
+                self.dvakrat[c] = n
         self.g0 = gen(self.ego)
         self.strany = {}      # kotva → číslo strany
         self.obrazky = []     # (soubor, popis) – do seznamu zdrojů
@@ -890,7 +895,9 @@ def kapitola_predkovia(kn):
 def hlavicka_osoby(kn, n):
     p, t = kn.d["P"][n], kn.t
     s = stav(p)
-    dv = f'<span class="dvakrat">{E(t["dvakrat"])}</span>' if n in kn.dvakrat else ""
+    pocet = kn.dvakrat.get(n, 0)
+    dv = (f'<span class="dvakrat">{E(t["dvakrat"] if pocet == 2 else t["vickrat"].format(n=pocet))}</span>'
+          if pocet > 1 else "")
     c = n // 2
     det = (f' · {t["jeho"] if n % 2 == 0 else t["jej"]} {t["syn"] if c % 2 == 0 else t["dcera"]} {odkaz(kn, c)}'
            if c in kn.mnoz and c != kn.ego else "")
@@ -1411,6 +1418,11 @@ def main():
         del argv[i:i + 2]
     args = [a for a in argv if not a.startswith("--")]
     konf = nacitaj_konfig()
+    rozpory = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rozpory.py")
+    if os.path.exists(rozpory):   # před každou stavbou knihy: rozpory dat a textů (reference/certainty.md)
+        print("— rozpory (tools/rozpory.py) —")
+        sys.stdout.flush()
+        subprocess.run([sys.executable, "-I", "-X", "utf8", rozpory], cwd=ROOT)
     pdf = "--bez-pdf" not in argv
     if pdf:
         chybi = [n for n, ok in (("Google Chrome / Chromium", CHROME), ("pdftotext", shutil.which("pdftotext")),

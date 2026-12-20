@@ -34,4 +34,4 @@ export function dateKey(date) {
 export const genName = (g) =>
   ['výchozí osoba', 'rodiče', 'prarodiče', 'praprarodiče'][g] ?? `${g}. generace (${'pra'.repeat(g - 1)}rodiče)`;
 
-export const statusClass = (st) => ({ doc: 'st-doc', prob: 'st-prob', fam: 'st-fam', mh: 'st-mh' })[st] ?? 'st-unk';
+export const statusClass = (st) => ({ doc: 'st-doc', prob: 'st-prob', 'prob-low': 'st-plow', fam: 'st-fam', mh: 'st-mh' })[st] ?? 'st-unk';

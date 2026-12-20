@@ -42,9 +42,9 @@ VYREZY = os.path.join(ROOT, "vyrezy")
 ZDROJE = os.path.join(ROOT, "zdroje")
 
 MONTHS = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split()
-STATUS = {"doc": "doloženo matrikou", "prob": "pravděpodobné", "fam": "údaj od rodiny",
+STATUS = {"doc": "doloženo", "prob": "pravděpodobné", "prob-low": "málo jisté", "fam": "údaj od rodiny",
           "mh": "jen z cizího rodokmenu", "unk": "neznámé"}
-QUAY = {"doc": "3", "prob": "2"}
+QUAY = {"doc": "3", "prob": "2", "prob-low": "1"}
 KIND_EVENT = {"N": "BIRT", "O": "MARR", "Z": "DEAT"}
 MARKERS = {"*": "BIRT", "†": "DEAT", "×": "MARR"}
 CZ_MONTHS = {m: i for i, ms in enumerate((
@@ -423,6 +423,10 @@ class Export:
     def load(self):
         ns = load_people()
         self.P, self.SAME, self.SIDE = ns["P"], dict(ns["SAME"]), ns["SIDE"]
+        sys.path.insert(0, TOOLS)
+        import jistota   # stav podle reference/certainty.md (i starý zápis prob-low)
+        for p in self.P.values():
+            p["st"] = jistota.stav(p)
         if 1 not in self.P:
             sys.exit("V data/osoby.py chybí výchozí osoba (číslo 1).")
         self.places = Places(jload("mista.json", {}))

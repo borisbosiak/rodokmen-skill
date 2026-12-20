@@ -23,6 +23,10 @@ CHROME = next((c for c in ("/Applications/Google Chrome.app/Contents/MacOS/Googl
 ns = {}
 exec(open(os.path.join(ROOT, "data", "osoby.py"), encoding="utf-8-sig").read(), ns)
 P, LINES = ns["P"], ns.get("LINES", {})
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import jistota  # noqa: E402  – stav podle reference/certainty.md (i starý zápis prob-low)
+for _p in P.values():
+    _p["st"] = jistota.stav(_p)
 WEBCFG = json.load(open(os.path.join(ROOT, "data", "web.json"), encoding="utf-8-sig")) if os.path.exists(os.path.join(ROOT, "data", "web.json")) else {}
 
 W, H = (4520, 4520) if WEB else (4600, 5650)
@@ -112,7 +116,7 @@ def fill(k):
     if g <= 2:
         return SIDE_COL[(k >> (g - 1)) & 1]
     c = mix(BASE[k >> (g - 3)], LIGHT[g])
-    return mix(c, 0.45) if p.get("st") in ("prob", "mh") else c
+    return mix(c, 0.3) if p.get("st") in ("prob-low", "plow") else mix(c, 0.45) if p.get("st") in ("prob", "mh") else c
 
 
 def fit(text, avail, fmax, fmin):
@@ -138,7 +142,7 @@ for k in slots:
         shape = (f'<circle cx="{CX}" cy="{CY}" r="{r1}"/>' if g == 0 else f'<path d="{sector(r0, r1, a0, a1)}"/>')
         links.append(f'<a href="{HREFS[k]}"><title>{html.escape(name)} {html.escape(yrs)}</title>{shape}</a>')
     unknown = st == "unk"
-    style = 'font-style="italic" fill="#8A8278"' if unknown else ('font-style="italic" fill="#2B2620"' if st in ("prob", "mh") else 'fill="#1F1A15"')
+    style = 'font-style="italic" fill="#8A8278"' if unknown else ('font-style="italic" fill="#2B2620"' if st in ("prob", "prob-low", "mh") else 'fill="#1F1A15"')
     if g == 0:
         texts.append(f'<text x="{CX}" y="{CY - 8}" text-anchor="middle" font-size="44" font-weight="700" fill="#FFF8EE">{html.escape(name)}</text>')
         texts.append(f'<text x="{CX}" y="{CY + 46}" text-anchor="middle" font-size="34" fill="#F1E3CF">{html.escape(yrs)}</text>')

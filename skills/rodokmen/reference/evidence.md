@@ -13,7 +13,7 @@ ancestor can't sit above a `prob` link without that showing.
 
 | Rating | Use when | Must have |
 |---|---|---|
-| `doc` | The fact or link is **stated** in an entry that the **main session read on the image**, and the entry identifies the person unambiguously | Record key, image ID, the "verified from image" log row |
+| `doc` | The fact or link is **stated** in an entry that the **main session read on the image**, and the entry identifies the person unambiguously; **or** such an entry agrees with family documents / a family book / family memory and together they identify the person (`certainty.md` §2b) | Record key, image ID, the "verified from image" log row; for 2b also the family source |
 | `prob` | Data agree (name, parents, place, ages, godparents, house) but no single entry states the link; rivals in the searched window are excluded | A note saying why, the rivals considered, and the range searched |
 | `prob-low` | Plausible on **one** soft argument: age off by 2+ years, one godparent pair, a rival not excluded, or years not fully read | A note naming the **rival or gap**, and the test that would upgrade it |
 | `fam` | Family memory or family documents | Who said it and when (verbatim in `udaje_od_rodiny.md`) |
@@ -21,9 +21,11 @@ ancestor can't sit above a `prob` link without that showing.
 | `unk` | Placeholder | — |
 | SPORNÉ | Disputed: kept but **not built on** until a deciding test runs | The deciding test |
 
-Storage (draft):
-- `prob-low` stays `st='prob'` with a literal "(prob-low)" tag in the note until `kontrola.py` and `export_web.py`
-  learn the value.
+This table summarises `reference/certainty.md`, which is the single definition for research, web and book.
+
+Storage:
+- `prob-low` is a real value: `st='prob-low'`. Older data with `st='prob'` and a "(prob-low)" tag in the note is
+  still read as `prob-low` by `tools/jistota.py`; `tools/rozpory.py` lists it for migration.
 - Edge ratings go in `osoby.py` as `P[n]['link'] = 'doc'|'prob'|…` (the link to the parents). Facts keep their
   source in `data/zdroje_faktov.json`.
 

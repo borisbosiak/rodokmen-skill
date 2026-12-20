@@ -4,8 +4,9 @@
 # Každá osoba:  číslo: dict(n="Jméno Příjmení", y="1850–1910", st="doc", f=[...], r=[...], note="...")
 #   n    jméno; ženy rodným příjmením („Anna Dvořáková“), u nejistého čtení otazník („Marie Špalková (?)“)
 #   y    roky života pro přehledy: "* 1931" (žije / úmrtí neznámé), "1850–1910", "asi 1720–1785", "1680 – před 1740"
-#   st   stav doložení:  doc  = doloženo matrikou (čteno přímo ze snímku)
+#   st   stav doložení:  doc  = doloženo: čteno přímo ze snímku, nebo zápis ze snímku + shodné rodinné doklady
 #                        prob = pravděpodobné (shoda údajů, ale ne přímý doklad)
+#                        prob-low = málo jisté (jen jeden slabý argument; v poznámce soupeř nebo mezera a test)
 #                        fam  = údaj od rodiny / z rodinného dokumentu
 #                        mh   = jen z cizího rodokmenu na internetu (MyHeritage, Geni…) – neověřeno
 #                        unk  = neznámé (jen místo v rodokmenu)
