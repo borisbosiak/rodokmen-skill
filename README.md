@@ -32,7 +32,12 @@ Niektoré postupy sú prevzaté z [sliday/genealogy-research](https://github.com
   a priezvisk, maďarské názvy obcí, latinské skratky a dátumy podľa sviatkov.
 - **Prísnejšia práca s dôkazmi.** Pri každom údaji aj pri každom spojení rodič–dieťa je uvedené, ako je istý
   (doložený, pravdepodobný, málo istý, podľa rodiny). Skill má zoznam 39 overovacích postupov a eviduje, čo už
-  bolo pri každom predkovi prehľadané, aby sa nič nehľadalo dvakrát a nič sa nevynechalo.
+  bolo pri každom predkovi prehľadané, aby sa nič nehľadalo dvakrát a nič sa nevynechalo. Výskum, web aj kniha
+  používajú jednu definíciu istoty ([reference/certainty.md](skills/rodokmen/reference/certainty.md)); doložené
+  je aj to, v čom sa zápis z matriky zhoduje s rodinnými dokladmi.
+- **Kontrola rozporov.** Po každom kole výskumu a pred stavbou knihy Claude porovná dáta, web a texty knihy: osobu,
+  ktorá je v rodokmeni dvakrát s rôznymi údajmi, „doložený“ pri pravdepodobnom predkovi, nesprávne „dvakrát/trikrát“,
+  iný dátum narodenia v životopise. Čo smie byť o žijúcich príbuzných, rozhoduje každý projekt sám.
 - **Vek v starých záznamoch.** Pravidlá, ako odhadnúť rok narodenia z veku pri úmrtí alebo sobáši, keď ľudia
   vek často preháňali.
 - **Pomocníci a dlhý výskum.** Postup, ako Claude rozdelí čítanie veľa snímok medzi pomocníkov a výsledky sám
@@ -48,7 +53,8 @@ Niektoré postupy sú prevzaté z [sliday/genealogy-research](https://github.com
   z 50. rokov 19. storočia. Nástroj `tools/kataster_sk.py` nájde k adrese parcelu, výrezy dnešnej a starej mapy
   a firmy so sídlom v dome; k tomu vzory žiadostí na katastrálny odbor, do ÚAGK a do archívov. Každý dom môže
   mať na rodinnom webe vlastnú stránku: graf, kto dom držal a kto v ňom býval, časová os, tabuľka vlastníkov
-  a stará a dnešná mapa vedľa seba (údaje v `data/domy.py`). Návod je v
+  a stará a dnešná mapa vedľa seba (údaje v `data/domy.py`). Claude zistí aj, či dom ešte stojí (dnešná budova so
+  starým súpisným číslom, staré mapy a letecké snímky, pozemkové knihy na Hungaricane). Návod je v
   [reference/dom-sk.md](skills/rodokmen/reference/dom-sk.md).
 
 Čo zostalo z pôvodného skillu bez zmeny: nástroje pre české archívy, rodinný web, ochrana súkromia a brzda

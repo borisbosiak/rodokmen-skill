@@ -5,9 +5,14 @@ skillu [sarsonj/rodokmen-skill](https://github.com/sarsonj/rodokmen-skill) (po �
 
 Projekt založený staršou verziou Claude sám ponúkne aktualizovať (spozná to podľa súboru `VERZE`).
 
-## Pripravuje sa (vetvy dom-sk-2, jistota a dom-existencia)
+## 1.2.0 – 20. 12. 2026
 
 **Nové**
+- Stránky domov na rodinnom webe: údaje v `data/domy.py` (vlastníci, obyvatelia, udalosti, čísla domu v čase,
+  mapy), stránka Domy a stránka každého domu s grafom „kto tu kedy bol“, časovou osou, tabuľkou vlastníkov
+  a porovnaním starej a dnešnej mapy (vedľa seba, pri rovnakom výreze aj prelínanie). Predok spojený s domom má
+  na svojej stránke odkaz na dom. Nástroj `tools/domy.py` (prehľad, kontrola, stiahnutie máp okolia domu).
+  Ukážkový projekt má dva vymyslené domy. Rozloženie stránky podľa skillu vzoha/dejiny-domu-skill (MIT).
 - Stojí dom dodnes? Ďalší krok v režime domov (`reference/dom-sk.md` §4a): dnešná budova so starým súpisným číslom
   (`kataster_sk.py supisne`, len budova a parcela, nikdy vlastníci), staré mapy cez dnešné parcely v rovnakom výreze
   a ortofotomapy (`kataster_sk.py ortofoto`: dnešná ZBGIS na stiahnutie, historická z roku 1949 len odkaz na
@@ -38,13 +43,11 @@ Projekt založený staršou verziou Claude sám ponúkne aktualizovať (spozná 
   rozhodnutie používateľa; v zozname zostane len to, čo potrebuje jeho alebo návštevu archívu.
 
 **Zmeny**
-- Kniha: stav berie z `jistota.py` (už nehádá „málo isté“ zo slov v poznámke), pri predkovi viac ako dvakrát píše
-  počet. Web a GEDCOM poznajú `prob-low`.
-- Stránky domov na rodinnom webe: údaje v `data/domy.py` (vlastníci, obyvatelia, udalosti, čísla domu v čase,
-  mapy), stránka Domy a stránka každého domu s grafom „kto tu kedy bol“, časovou osou, tabuľkou vlastníkov
-  a porovnaním starej a dnešnej mapy (vedľa seba, pri rovnakom výreze aj prelínanie). Predok spojený s domom má
-  na svojej stránke odkaz na dom. Nástroj `tools/domy.py` (prehľad, kontrola, stiahnutie máp okolia domu).
-  Ukážkový projekt má dva vymyslené domy. Rozloženie stránky podľa skillu vzoha/dejiny-domu-skill (MIT).
+- Kniha: stav berie z `jistota.py` (už nehádá „málo isté“ zo slov v poznámke). Koľkokrát je predok v rodokmeni,
+  sa počíta cez všetky cesty v strome – aj predkovia nad potomkom, ktorý je v strome dvakrát; pri troch a viac
+  výskytoch kniha píše počet. Web a GEDCOM poznajú `prob-low`.
+- Kontrola rozporov hlási „dvakrát … osemkrát“ v životopisoch aj v príbehoch (aj **tučne**), ak nesedí s počtom
+  ciest v strome od majiteľa knihy.
 
 ## 1.1.0 – 19. 12. 2026
 
