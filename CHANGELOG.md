@@ -17,6 +17,12 @@ Projekt založený staršou verziou Claude sám ponúkne aktualizovať (spozná 
   plány obcí so zakreslenými domami okolo 1800 (MNL OL S 14, sken na objednávku), plány miest so zoznamom ulíc
   (HM HIM G I h) a Street View. `kataster_sk.py odkazy` vypíše hľadania na Hungaricane pod slovenským, maďarským
   aj nemeckým názvom obce. Upozornenia: súpisné čísla sa v mestách menili, jedno číslo môže mať v meste viac budov.
+- Ďalšie pramene a postupy z výskumu domov: súhrnný „Prehľad sčítacieho obvodu“ 1940 (majiteľ každého čísla domu),
+  súpisné číslo mestského domu z názvu hárku sčítania 1930, pozemkové knihy komorských (banských) obcí pred 1851,
+  zoznamy obcí vypálených 1944–45, premenované ulice z adries v rodinných dokladoch. Opravené: z fondu S 79 je online
+  len časť položiek, abecedný zoznam vlastníkov je najrýchlejší a obsahuje len vlastníkov pôdy; čítanie registra
+  ulíc plánov miest (písmeno = riadok, číslo = stĺpec), výrezy historickej ortofotomapy cez stránku portálu,
+  Nominatim pre súpisné čísla v obciach, „nebytová budova“ na parcele ako stopa, záložná cesta k snímkam Slovakiany.
 - Jedna definícia istoty pre výskum, web aj knihu: `reference/certainty.md` (doc, prob, prob-low, fam, mh, unk;
   doc aj vtedy, keď sa zápis prečítaný na snímke zhoduje s rodinnými dokladmi). `prob-low` je skutočná hodnota
   `st`; starý zápis (prob + značka v poznámke) nástroje ešte čítajú. Spoločný pomocník `tools/jistota.py` (stav,

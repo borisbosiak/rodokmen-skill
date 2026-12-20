@@ -54,10 +54,12 @@ official source, but scripted queries get a "veľký počet dopytov" page or HTT
 | 1850s–1950 | **Land book** (*pozemková kniha*, PKV = *pozemkovoknižná vložka*) and its **deed collection** | District cadastral office (older books sometimes at ŠA) | Each vložka lists parcels, owners (B-sheet) and charges (C-sheet). Copies are charged; a 2014 fee sheet said **8 € per started 20 parcels** (*recheck*). Written request. |
 | 1850s–1880s | **Hungarian cadastral survey**: original maps **1:2880** and the written **operát** (parcel protocols, **house-owner lists**) | **ÚAGK** (Ústredný archív geodézie a kartografie, GKÚ Bratislava) | Reading room, paid copies. The house-owner list links **house number ↔ parcel ↔ owner** for the survey year. |
 | 1904–1913 | State copies of cadastral maps (Hungaricana **S 76**, about 800 Slovak villages, mostly Nyitra, Pozsony, Zemplén) | Hungaricana, browser | Publishing needs MNL permission; private site with a source line per `sources-sk-hu.md` §5. |
-| 1880, 1908 | **Cadastral land books** (*katasteri telekkönyv*) and their registers: parcel, owner, residence, **house number** (*házszám*), areas; alphabetical owner lists, owner-sheet lists, land classes | Hungaricana, MNL OL **S 79**, free scans (search "<village> katasteri telekkönyve" under the Hungarian name; `kataster_sk.py odkazy`) | Links house number ↔ parcel ↔ owner for 1880 and 1908, between the 1850s survey and the 1930 census. Read slowly (≥ 10 s per image). Publishing the scans needs MNL permission. |
+| 1877–1908 | **Cadastral documents of the village** (MNL OL **S 79 – No. <village>/1–12**): cadastral land book (*katasteri telekkönyv*, about 1880: parcel, owner, residence, **owner's house number** *házszám*, areas), **alphabetical owner index** (*betűsoros névjegyzék*: name, house number, parcels), owner-sheet summaries (1885, 1890), yearly change lists (1890s–1908) | Hungaricana (search "<village> katasteri telekkönyve" or the Hungarian village name; `kataster_sk.py odkazy`). **Only some items are scanned**: the item page shows "[N images]"; without it there is no scan (order from MNL). | Read the **alphabetical index first** (fastest: every landowner with his house number). The house number is the **owner's** house, not the building on the parcel, and the lists hold **landowners only**: a lodger's or tenant's house is missing even if the number existed. A nickname like *újházi* ("of the new house") marks recently built houses. The 1908 item is often only a list of that year's changes. Read slowly (≥ 10 s per image); publishing needs MNL permission. |
+| 1940 | **Census overview form** (*Prehľad sčítacieho obvodu*): one row per house number with **the owner's name**, number of flats and people, remarks (e.g. "house pulled down, the owner built elsewhere") | Slovakiana, among the sheets of the village (address "-, -/-"; two sides – side 2 has the higher numbers) | The quickest "who owned number N in 1940" and "did it still stand". Only for territory that belonged to Slovakia in 1940 (not the southern areas annexed to Hungary 1938–45). |
 | 1869, 1880–1910 | Censuses by house number | FamilySearch / ŠA | House number of that era → match via the cadastral owner list. |
 | 1828 | Conscription (MNL N 26) | MNL AdatbázisokOnline | Heads of household, holding size; no parcels. |
 | 1700s–1848 | **Estate** (*panstvo*) records: urbaria, tenant lists, house rolls | ŠA / SNA estate fonds; finding aids as PDF on minv.sk | Search the fond of the landlord of that village. |
+| before 1851 | **Land books of mining-chamber villages** (*Pozemková kniha obce …* / *Grundbuch für …*) and miners' rolls (*Knappschaftsbuch*, with index) in the fonds of the mining chambers | Slovenský banský archív, Banská Štiavnica; inventories as PDF on minv.sk (search "Pozemkové knihy" in the inventory of the chamber) | Holders of houses in chamber (mining) settlements before the state land book; often undated (s. d.); on site or scans on order. |
 | about 1779–1830 | **Estate forest survey maps** (MNL OL **S 14**, *Erdőtérképek*), often with a **village plan with houses drawn** (*házakkal jelölt településrajz*), mill, roads | Hungaricana catalogue; many records have **no scans** → order a scan from MNL | The oldest picture of the village's houses for some estates. Other MNL map fonds (S 11, S 12, S 16 …) have the same kind of plans; search the phrase. |
 | 1767–1771 | **Urbarial tables** (Maria Theresa) | Hungaricana | Tenants and holding size; **no house numbers**. |
 
@@ -74,7 +76,7 @@ vložka and deed collection usually reaches back to the 1850s–1890s in one ste
 | Historical orthophoto **1949–52** (HOFM) | viewer only: mapy.tuzvo.sk/hofm (`kataster_sk.py ortofoto` prints the link) | **Licensed: no reuse on the public internet**; describe it, don't copy it |
 | Today's orthophoto (ZBGIS) | `kataster_sk.py ortofoto LAT LON --uloz mapy/`, also in `mapa` / `domy.py mapy` | ÚGKK SR / GKÚ, CC BY 4.0 – source line |
 | Orthophoto cycles 2017–2025 | ZBGIS viewer | ÚGKK SR |
-| **Town plans of the 1900s–1960s** with street indexes (HM HIM, signature **G I h**, e.g. "<town> város <year>. évi állapot szerint") | Hungaricana, browser (`kataster_sk.py odkazy` builds the search) | Match an old street name to today's street by position, direction and cross streets; publishing needs the holder's permission |
+| **Town plans of the 1900s–1960s** with street indexes (HM HIM, signature **G I h**, e.g. "<town> város <year>. évi állapot szerint") | Hungaricana, browser (`kataster_sk.py odkazy` builds the search) | Match an old street name to today's street by position, direction and cross streets. In the street index **the letter is the grid row, the number the grid column** (numbers along the top edge). The Hungaricana viewer takes `bbox=x1,y1,x2,y2` (image units) in the URL: jump to a window instead of scrolling (fewer tile requests). Houses are often not numbered on these plans. Publishing needs the holder's permission |
 | Estate village plans with houses (MNL OL S 14 and others, about 1780–1830) | Hungaricana catalogue, scan on order | As above |
 
 Put the same cut-out (same centre and radius) side by side: today's parcel, the 1920s map, the 1850s map. The
@@ -100,6 +102,19 @@ Answer this for every house before you write its page. Evidence, strongest first
      town can return several buildings with the same number. Pick by k. ú. and position.
    - **The address point can lie beside the building** (in the yard or garden). Look at the orthophoto before you
      judge "no building".
+   - **Villages without street names:** a Nominatim search "<číslo>, <obec>" returns the building whose house number
+     is the súpisné číslo. In towns search "<ulica> <orientačné>, <mesto>" – the answer is "súpisné/orientačné".
+     Overpass can be overloaded for hours; Nominatim is then a full substitute, not only a fallback.
+   - **The use of the parcel is a clue.** The cadastral WMS returns no building numbers, but its "spôsob využívania"
+     says residential building, **non-residential building**, yard or garden. A non-residential building on the
+     number of an old house usually means the house is gone and an outbuilding stands. Some cadastral areas have
+     only register E (no new map): no register C parcel is then not an error.
+   - **The old súpisné číslo of a town house:** the 1930 Slovakiana census sheet of a town is titled "<street>,
+     <orientačné>/<súpisné>" – search the street (old name) on slovakiana.sk to get the 1930 number of every house
+     in it and compare with today's.
+   - **Renamed streets from family papers:** sort all addresses of the family by year; the same family at the same
+     orientačné číslo under two street names (census 1930, certificate 1950, marriage 1959) shows the renaming.
+     Check today's name in the municipality's postal street list and in OSM (forms differ: "Xova" vs "ul. X").
 2. **Old maps over today's parcels.** `kataster_sk.py mapa LAT LON --m 250` (or `domy.py mapy <key>`) cuts the
    1920–34 military survey, today's cadastre and today's orthophoto to the **same** window, so the house page can
    overlay them. Compare the footprint, the plot shape and the street line. For older cadastral maps use the
@@ -111,6 +126,9 @@ Answer this for every house before you write its page. Evidence, strongest first
    for **viewing only**: describe what you see ("in 1949 a long house stood across the plot"), never download or
    put it on the site. Its resolution is coarse (a house is a light rectangle, position about ±10 m): it shows
    the footprint and orientation, not details. Compare a cut-out of about ±40 m around the address point.
+   To get such cut-outs, open the portal in the browser and request them **from the portal page** (its ArcGIS
+   service `hofm/hofm_1950c1` answers through the portal's proxy, which refuses requests without the portal as
+   referer – HTTP 403), one after another with a pause; put today's ZBGIS orthophoto of the same window next to it.
    The 1:75 000 military survey is too coarse for single houses; use it for the village outline only.
 4. **The street today.** Google Street View (`kataster_sk.py odkazy … LAT LON` gives the link) shows whether the
    building looks old: storeys, roof, window frames, a gable house behind a newer front. Note the capture date.
@@ -120,7 +138,8 @@ Answer this for every house before you write its page. Evidence, strongest first
    parcel and its owner; the estate maps of about 1800 (S 14) draw the houses. `kataster_sk.py odkazy "<obec>"
    --hu "<magyar név>" --de "<deutscher Name>"` prints Hungaricana searches under all names (Hungaricana refuses
    scripts, so these are browser links).
-6. **People and records**: a census sheet for the address ("the house is pulled down" is a census remark too), a
+6. **People and records**: villages burned in 1944–45 (lists of villages honoured as burned, the village chronicle)
+   explain why old houses of a settlement are gone; a census sheet for the address ("the house is pulled down" is a census remark too), a
    demolition or building permit, the family's memory and photos.
 
 Write the result into `data/domy.py` as `existencia=dict(stav=…, dokaz="…", datum="2026-12", r=[…])`:
