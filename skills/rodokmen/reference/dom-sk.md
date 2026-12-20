@@ -54,9 +54,11 @@ official source, but scripted queries get a "veľký počet dopytov" page or HTT
 | 1850s–1950 | **Land book** (*pozemková kniha*, PKV = *pozemkovoknižná vložka*) and its **deed collection** | District cadastral office (older books sometimes at ŠA) | Each vložka lists parcels, owners (B-sheet) and charges (C-sheet). Copies are charged; a 2014 fee sheet said **8 € per started 20 parcels** (*recheck*). Written request. |
 | 1850s–1880s | **Hungarian cadastral survey**: original maps **1:2880** and the written **operát** (parcel protocols, **house-owner lists**) | **ÚAGK** (Ústredný archív geodézie a kartografie, GKÚ Bratislava) | Reading room, paid copies. The house-owner list links **house number ↔ parcel ↔ owner** for the survey year. |
 | 1904–1913 | State copies of cadastral maps (Hungaricana **S 76**, about 800 Slovak villages, mostly Nyitra, Pozsony, Zemplén) | Hungaricana, browser | Publishing needs MNL permission; private site with a source line per `sources-sk-hu.md` §5. |
+| 1880, 1908 | **Cadastral land books** (*katasteri telekkönyv*) and their registers: parcel, owner, residence, **house number** (*házszám*), areas; alphabetical owner lists, owner-sheet lists, land classes | Hungaricana, MNL OL **S 79**, free scans (search "<village> katasteri telekkönyve" under the Hungarian name; `kataster_sk.py odkazy`) | Links house number ↔ parcel ↔ owner for 1880 and 1908, between the 1850s survey and the 1930 census. Read slowly (≥ 10 s per image). Publishing the scans needs MNL permission. |
 | 1869, 1880–1910 | Censuses by house number | FamilySearch / ŠA | House number of that era → match via the cadastral owner list. |
 | 1828 | Conscription (MNL N 26) | MNL AdatbázisokOnline | Heads of household, holding size; no parcels. |
 | 1700s–1848 | **Estate** (*panstvo*) records: urbaria, tenant lists, house rolls | ŠA / SNA estate fonds; finding aids as PDF on minv.sk | Search the fond of the landlord of that village. |
+| about 1779–1830 | **Estate forest survey maps** (MNL OL **S 14**, *Erdőtérképek*), often with a **village plan with houses drawn** (*házakkal jelölt településrajz*), mill, roads | Hungaricana catalogue; many records have **no scans** → order a scan from MNL | The oldest picture of the village's houses for some estates. Other MNL map fonds (S 11, S 12, S 16 …) have the same kind of plans; search the phrase. |
 | 1767–1771 | **Urbarial tables** (Maria Theresa) | Hungaricana | Tenants and holding size; **no house numbers**. |
 
 Ask the cheapest question first (`archive-requests.md` §3): one district-office request for the LV history,
@@ -72,6 +74,8 @@ vložka and deed collection usually reaches back to the 1850s–1890s in one ste
 | Historical orthophoto **1949–52** (HOFM) | viewer only: mapy.tuzvo.sk/hofm (`kataster_sk.py ortofoto` prints the link) | **Licensed: no reuse on the public internet**; describe it, don't copy it |
 | Today's orthophoto (ZBGIS) | `kataster_sk.py ortofoto LAT LON --uloz mapy/`, also in `mapa` / `domy.py mapy` | ÚGKK SR / GKÚ, CC BY 4.0 – source line |
 | Orthophoto cycles 2017–2025 | ZBGIS viewer | ÚGKK SR |
+| **Town plans of the 1900s–1960s** with street indexes (HM HIM, signature **G I h**, e.g. "<town> város <year>. évi állapot szerint") | Hungaricana, browser (`kataster_sk.py odkazy` builds the search) | Match an old street name to today's street by position, direction and cross streets; publishing needs the holder's permission |
+| Estate village plans with houses (MNL OL S 14 and others, about 1780–1830) | Hungaricana catalogue, scan on order | As above |
 
 Put the same cut-out (same centre and radius) side by side: today's parcel, the 1920s map, the 1850s map. The
 1850s house-owner list plus the 1850s map is usually the oldest place where *this* house can be shown.
@@ -84,25 +88,47 @@ Answer this for every house before you write its page. Evidence, strongest first
    number now (OpenStreetMap's register-of-addresses import, Nominatim as fallback). It prints the position, the
    parcel in register C and whether a building stands on it. It returns the **building and parcel only, never
    owners**; don't add owner names from katasterportal to notes that go on the web. Check the hit in the ZBGIS map
-   client (cadastre layer) in the browser. A match is strong but not final: towns renumbered (§1), so the same
-   number can sit on a different plot.
+   client (cadastre layer) in the browser. A match is strong but not final:
+   - **Ask two questions apart.** A: is today's number N the same plot as the old N? B: is the building on it old
+     (did it stand in 1950)? Numbers from the 1930/1940 censuses mostly carried over into today's súpisné čísla;
+     numbers from the 1800s often did not, because villages renumbered between about 1870 and 1930.
+   - **Towns renumbered.** A town house can have had another súpisné číslo in 1930 than today (in a made-up example,
+     812 in 1930 and 1405 today), and the street may have been renamed. Find the old street on an interwar town
+     plan (below) and match it by position, direction and cross streets; then the orientačné číslo, which changes
+     less often, may lead to the house.
+   - **One number, several buildings.** Súpisné čísla are unique only within a cadastral area or town part, so a
+     town can return several buildings with the same number. Pick by k. ú. and position.
+   - **The address point can lie beside the building** (in the yard or garden). Look at the orthophoto before you
+     judge "no building".
 2. **Old maps over today's parcels.** `kataster_sk.py mapa LAT LON --m 250` (or `domy.py mapy <key>`) cuts the
    1920–34 military survey, today's cadastre and today's orthophoto to the **same** window, so the house page can
-   overlay them. Compare the footprint, the plot shape and the street line. For the 1850s cadastral map use the
-   browser (Mapire / Hungaricana, `sources-sk-hu.md` §5) where it is readable. The military survey needs `--m
+   overlay them. Compare the footprint, the plot shape and the street line. For older cadastral maps use the
+   browser: Hungaricana S 76 copies (1904–13) where they exist; the 1850s cadastre on Mapire/Arcanum shows nothing
+   without a subscription (`sources-sk-hu.md` §5). The military survey needs `--m
    1200–1500` to show more than hatching in open country.
 3. **Aerial photos.** `kataster_sk.py ortofoto LAT LON --uloz mapy/` saves today's ZBGIS orthophoto (CC BY 4.0)
    and prints a link to the **historical orthophoto of 1949** (the TUZVO map portal, licensed from GEODIS). That one is
    for **viewing only**: describe what you see ("in 1949 a long house stood across the plot"), never download or
-   put it on the site.
-4. **People and records**: a census sheet for the address, a demolition or building permit, the family's memory.
+   put it on the site. Its resolution is coarse (a house is a light rectangle, position about ±10 m): it shows
+   the footprint and orientation, not details. Compare a cut-out of about ±40 m around the address point.
+   The 1:75 000 military survey is too coarse for single houses; use it for the village outline only.
+4. **The street today.** Google Street View (`kataster_sk.py odkazy … LAT LON` gives the link) shows whether the
+   building looks old: storeys, roof, window frames, a gable house behind a newer front. Note the capture date.
+   **Look only**: Street View images are not for the site. A rebuilt front with an older house behind it is
+   `nahradeny` or "partly stands" in `dokaz`, not `stoji`.
+5. **Old registers of the plot.** The 1880/1908 cadastral land books (MNL OL S 79) give the house number of each
+   parcel and its owner; the estate maps of about 1800 (S 14) draw the houses. `kataster_sk.py odkazy "<obec>"
+   --hu "<magyar név>" --de "<deutscher Name>"` prints Hungaricana searches under all names (Hungaricana refuses
+   scripts, so these are browser links).
+6. **People and records**: a census sheet for the address ("the house is pulled down" is a census remark too), a
+   demolition or building permit, the family's memory and photos.
 
 Write the result into `data/domy.py` as `existencia=dict(stav=…, dokaz="…", datum="2026-12", r=[…])`:
 
 | `stav` | When | Web line |
 |---|---|---|
-| `stoji` | the number and the footprint on the old map match today's building | stojí dodnes |
-| `asi_stoji` | one strong clue (number **or** footprint), nothing against | pravděpodobně stojí |
+| `stoji` | the number and the footprint match today's building, **and** a photo, Street View or the family confirms it | stojí dodnes |
+| `asi_stoji` | number and footprint (1950 vs today) match, or one strong clue with nothing against | pravděpodobně stojí |
 | `nahradeny` | the plot is the same but the building is new (other footprint, family says rebuilt) | na jeho místě stojí jiná stavba |
 | `zaniknuty` | no building on the plot today, or the plot is gone (road, dam, mine) | zanikl |
 | `nezname` | not enough evidence yet | nevíme |

@@ -13,6 +13,10 @@ Projekt založený staršou verziou Claude sám ponúkne aktualizovať (spozná 
   a ortofotomapy (`kataster_sk.py ortofoto`: dnešná ZBGIS na stiahnutie, historická z roku 1949 len odkaz na
   prezeranie). Výsledok – stojí / pravdepodobne / nahradený / zanikol / nevieme – sa zapisuje do poľa `existencia`
   v `data/domy.py` a ukáže sa na stránke domu aj v zozname domov.
+- Nové pramene pre dom: katastrálne pozemkové knihy 1880 a 1908 s číslom domu pri parcele (MNL OL S 79, Hungaricana),
+  plány obcí so zakreslenými domami okolo 1800 (MNL OL S 14, sken na objednávku), plány miest so zoznamom ulíc
+  (HM HIM G I h) a Street View. `kataster_sk.py odkazy` vypíše hľadania na Hungaricane pod slovenským, maďarským
+  aj nemeckým názvom obce. Upozornenia: súpisné čísla sa v mestách menili, jedno číslo môže mať v meste viac budov.
 - Jedna definícia istoty pre výskum, web aj knihu: `reference/certainty.md` (doc, prob, prob-low, fam, mh, unk;
   doc aj vtedy, keď sa zápis prečítaný na snímke zhoduje s rodinnými dokladmi). `prob-low` je skutočná hodnota
   `st`; starý zápis (prob + značka v poznámke) nástroje ešte čítajú. Spoločný pomocník `tools/jistota.py` (stav,

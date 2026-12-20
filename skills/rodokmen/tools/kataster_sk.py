@@ -15,6 +15,11 @@ dnešnú parcelu a list vlastníctva (LV) k adrese a k nej odkazy na staré mapy
                                                                                      ortofotomapa, všetko v tom istom výreze
   python3 -I tools/kataster_sk.py supisne "Obec A" 45                            -> budova so súpisným číslom 45 dnes:
                                                                                      poloha, parcela, stojí na nej budova?
+  python3 -I tools/kataster_sk.py odkazy "Obec A" [--hu "A falu"] [--de "A-Dorf"] [LAT LON]
+                                                                                  -> odkazy na hľadanie (bez sťahovania):
+                                                                                     Hungaricana (katastrálna pozemková kniha
+                                                                                     1880/1908, plány obce s domami, plány
+                                                                                     miest s ulicami), Street View, ZBGIS
   python3 -I tools/kataster_sk.py ortofoto 48.1000 18.2000 [--uloz priečinok] [--m 250]
                                                                                   -> dnešná ortofotomapa + odkaz na
                                                                                      historickú (1949, len prezeranie)
@@ -50,6 +55,14 @@ RPO = "https://api.statistics.sk/rpo/v1/search"
 OVERPASS = "https://overpass-api.de/api/interpreter"
 WMS_ORTO = "https://zbgisws.skgeodesy.sk/zbgis_ortofoto_wms/service.svc/get"
 HOFM_PREHLIADAC = "https://gis.tuzvo.sk/?page_id=1226"   # historická ortofotomapa 1949 – len prezeranie (licencia)
+HUNGARICANA = "https://maps.hungaricana.hu/en/search/results/"   # skripty dostanú 403 – len odkazy do prehliadača
+ZBGIS_MAPA = "https://zbgis.skgeodesy.sk/mapka/sk/kataster"
+# Čo hľadať na Hungaricane (MNL OL, HM HIM) – dom-sk.md §4a a sources-sk-hu.md
+HU_HLADANIA = (
+    ("katasteri telekkönyve", "katastrálna pozemková kniha 1880 / register 1908 (MNL OL S 79) – stĺpec číslo domu"),
+    ("házakkal jelölt településrajz", "plán obce so zakreslenými domami (napr. lesné mapy S 14, okolo 1780–1830)"),
+    ("város", "plán mesta (HM HIM, sign. G I h; často so zoznamom ulíc) – staré názvy ulíc → dnešné"),
+)
 BUDOVA = re.compile(r"postavená budova|budov", re.I)
 OSOBY = re.compile(r"živnost|SHR|samostatne hospodáriac", re.I)   # registre fyzických osôb
 
@@ -223,6 +236,27 @@ def supisne(obec, cislo):
     return out or _z_nominatim(obec, cislo)
 
 
+# ---------- odkazy na hľadanie (nič nesťahuje) ----------
+
+def odkazy(obec, hu=None, de=None, lat=None, lon=None):
+    """[(popis, url)] – vyhľadávania na Hungaricane pod slovenským, maďarským aj nemeckým názvom obce, Street View
+    a mapový klient ZBGIS v bode. Hungaricana skripty odmieta (403), preto len odkazy do prehliadača."""
+    out = []
+    mena = [m for m in dict.fromkeys(x for x in (hu, de, obec) if x)]
+    for fraza, popis in HU_HLADANIA:
+        for m in mena:
+            out.append((f"Hungaricana – {popis}: {m}",
+                        HUNGARICANA + "?" + urllib.parse.urlencode({"query": f"{m} {fraza}"})))
+    if lat is not None and lon is not None:
+        out.append(("Google Street View – dnešný pohľad z ulice (len pozrieť, dátum snímky si zapíš)",
+                    "https://www.google.com/maps/@?" + urllib.parse.urlencode(
+                        {"api": 1, "map_action": "pano", "viewpoint": f"{lat:.6f},{lon:.6f}"})))
+        out.append(("ZBGIS mapový klient – kataster v bode (over súpisné číslo a parcelu)",
+                    f"{ZBGIS_MAPA}?pos={lat:.6f},{lon:.6f},19"))
+        out.append(("Historická ortofotomapa 1949 (len prezeranie, licencia)", HOFM_PREHLIADAC))
+    return out
+
+
 # ---------- firmy (RPO) ----------
 
 def _platne(polozky):
@@ -301,8 +335,9 @@ def vypis_parcely(ps):
     if not ps:
         print("  (v bode nie je žiadna parcela – posuň bod na stred budovy)")
     for p in ps:
-        print(f"  register {p['register']}: parcela {p['parcela']}, k. ú. {p['ku']} ({p['ku_kod']}), LV {p['lv']}, "
-              f"{p['vymera_m2']} m²" + (f", {p['druh']}" if p.get("druh") else "")
+        print(f"  register {p['register']}: parcela {p['parcela']}, k. ú. {p['ku']} ({p['ku_kod']}), "
+              + (f"LV {p['lv']}, " if "lv" in p else "")
+              + f"{p['vymera_m2']} m²" + (f", {p['druh']}" if p.get("druh") else "")
               + (f" – {p['vyuzitie']}" if p.get("vyuzitie") else ""))
 
 
@@ -370,6 +405,9 @@ def main(argv):
             if ako_json:
                 print(json.dumps(vysl, ensure_ascii=False, indent=1))
                 return
+            if len(body) > 1:
+                print(f"{len(body)} budov s číslom {args[1]}: súpisné čísla sú jedinečné len v katastrálnom území alebo "
+                      "časti obce – vyber podľa k. ú. a polohy" + (f" (ukazujem prvých {len(vysl)})" if len(body) > len(vysl) else "") + ".")
             if not vysl:
                 print(f"Súpisné číslo {args[1]} v obci {args[0]} OpenStreetMap nepozná. Dom mohol zaniknúť alebo byť "
                       "prečíslovaný – over v mapovom klientovi ZBGIS (vrstva Kataster) a na starej mape (dom-sk.md §4a).")
@@ -380,6 +418,13 @@ def main(argv):
                 print("  budova na parcele dnes: " + {True: "áno", False: "nie", None: "nevieme"}[v["stoji_budova"]])
             print("Len budova a parcela – vlastníkov nástroj nevracia. Číslo je dnešné: staré súpisné číslo mohlo byť "
                   "prečíslované, preto porovnaj aj starú mapu (mapa LAT LON).")
+        elif prikaz == "odkazy" and args:
+            hu, de = volba("--hu"), volba("--de")
+            lat, lon = (float(args[1]), float(args[2])) if len(args) >= 3 else (None, None)
+            for popis, url in odkazy(args[0], hu, de, lat, lon):
+                print(f"- {popis}\n  {url}")
+            print("Na Hungaricane hľadaj aj maďarský a nemecký názov obce; snímky čítaj pomaly (≥ 10 s na snímku). "
+                  "Zverejnenie skenov MNL potrebuje povolenie archívu – na súkromný rodinný web daj aspoň riadok o zdroji.")
         elif prikaz == "ortofoto" and len(args) >= 2:
             priecinok = volba("--uloz")
             m = float(volba("--m", 250))

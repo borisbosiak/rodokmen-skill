@@ -35,7 +35,7 @@ This complements upstream `portaly.md` (Czech archives, Matricula, ANNO, Krameri
 |---|---|---|---|
 | **Slovakiana** censuses 1930 / 1939 / 1940 | Household sheets by municipality, street and house number (not by name) | API chain: `wcm.slovakiana.sk/culturalobject/<id>` → `digitalObjects[0].id` → `wcm.slovakiana.sk/digitalobject/<doid>` → `content[].images[].fileId`; IIIF image `content.slovakiana.sk/imageserver-proxy/public/doid=<doid>_fileid=<fileId>/full/1600,/0/default.jpg` (3000 px for dates) | **Each sheet has 2 sides.** Side 2 holds continuations and temporarily absent people. 1940 sheets are partly blacked out. Retry on dropped connections. Download a village, build montages of about 20 sheets, and give 4–6 helpers one batch each. **Tool todo:** `slovakiana.py obec/harky/snimek`. |
 | **MNL AdatbázisokOnline** | 1828 conscription (N 26, with an AI transcript and image); 1715/1720 tax conscriptions (heads only); WWI casualty index | Web database | 429 after a batch. AI transcripts are leads. Mining-chamber villages are absent from tax lists. The 1715/1720 database has gone offline at times; then use the FS microfilm by bisecting. |
-| **Hungaricana** | *Urbaria et conscriptiones* (1550s–1770s); Maria Theresa urbarial tables 1769–71 (heads, holding size); maps (military surveys, cadastral); library full text (gazetteers, schematisms, circulars, newspapers) | Browser | Search Hungarian place-name forms. Full text often gives 0 hits for Slovak forms. |
+| **Hungaricana** | *Urbaria et conscriptiones* (1550s–1770s); Maria Theresa urbarial tables 1769–71 (heads, holding size); maps (military surveys, cadastral, cadastral land books S 79, town plans); library full text (gazetteers, schematisms, circulars, newspapers) | Browser only: scripts get HTTP 403 | Search Hungarian (and German) place-name forms. Full text often gives 0 hits for Slovak forms. Search URL: `maps.hungaricana.hu/en/search/results/?query=…` (words are ANDed). |
 | Josephinian census 1784–87 | Houses and heads | Mostly archive | R27 |
 | Parish soul lists, confirmation books, banns books | Households between censuses, children 7–14, both parishes of a marriage | FS films / archive | R22, R23, R36 |
 
@@ -60,6 +60,10 @@ This complements upstream `portaly.md` (Czech archives, Matricula, ANNO, Krameri
 | Mapire, Hungaricana maps, Wikimedia Commons, Fortepan, Europeana | Maps and photos for the web. On a private site a licence isn't required, but **always add a source line**. |
 | **ÚGKK open map services** (CC BY 4.0) | Cadastral WMS (registers C and E), 3rd military survey revised 1920–34, orthophoto. Script: `tools/kataster_sk.py`. House history: `reference/dom-sk.md`. |
 | Hungaricana **S 76** cadastral map copies (1904–13) | About 800 Slovak villages, mostly Nyitra, Pozsony, Zemplén. Browser; publishing needs MNL permission. |
+| Hungaricana **S 79** cadastral land books (*katasteri telekkönyv*) 1880, registers 1908 | Parcel, owner, residence and **house number** per parcel; free scans. Search "<Hungarian village name> katasteri telekkönyve". House history: `dom-sk.md` §3. |
+| Hungaricana **S 14** estate forest maps (about 1779–1830) and other MNL map fonds | Village plans **with houses drawn** ("házakkal jelölt településrajz"); often catalogue only, scans on order from MNL. |
+| Hungaricana, HM HIM **G I h** town plans | Interwar and later town plans, often with a street index: old street names → today's streets. |
+| Google Street View | Today's look of a house (does it still stand, how old does it look). View only; note the capture date; not for the site. |
 | HOFM historical orthophoto 1949–52 (mapy.tuzvo.sk/hofm) | Viewer only; licensed, **no reuse on the public internet**. |
 | Public trees (FS Family Tree, Geni, MyHeritage) | `mh`; use only profiles that cite a source, then check that source |
 

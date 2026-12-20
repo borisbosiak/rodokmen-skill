@@ -216,6 +216,11 @@ time, with `k=` linking people to `data/osoby.py`. `tools/domy.py mapy <key>` sa
 by side (overlaid with a slider when the cut-out is the same), and a "Domy" box on each linked ancestor's page.
 Run `tools/domy.py kontrola` before rebuilding the site (dom-sk.md §8).
 
+For every house also answer **"does it still stand?"** (dom-sk.md §4a): today's building with the old súpisné číslo
+(`kataster_sk.py supisne`), old maps and orthophotos in one window (`mapa`, `ortofoto`), Street View, and the old
+land books and village plans on Hungaricana (`kataster_sk.py odkazy` prints the browser searches; Hungaricana refuses
+scripts). Record the answer as `existencia` in `data/domy.py`.
+
 ## 4. Feedback to the skill maintainer
 
 Keep upstream's mechanism: generic lessons go to `poznamky_pro_skill.md` with no family data. When the user wants

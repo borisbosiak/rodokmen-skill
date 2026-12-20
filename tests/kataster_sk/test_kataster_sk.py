@@ -161,5 +161,16 @@ ok("GetMap má prázdne STYLES (WMS ho vyžaduje)", "STYLES" in q and q["STYLES"
 lat0, _, lat1, _ = map(float, q["BBOX"].split(","))
 ok("výrez ±200 m", abs((lat1 - lat0) * 111320 - 400) < 5, q["BBOX"])
 
+# --- odkazy (nič nesťahuje) ---
+volania.clear()
+od = k.odkazy("Obec A", hu="A falu", de="A-Dorf", lat=48.1, lon=18.2)
+urls = [u for _, u in od]
+ok("odkazy: nič nesťahujú", volania == [])
+ok("odkazy: Hungaricana pod tromi menami × tri hľadania", sum(u.startswith(k.HUNGARICANA) for u in urls) == 9, urls)
+ok("odkazy: pozemková kniha pod maďarským menom", any("A+falu+katasteri+telekk%C3%B6nyve" in u for u in urls), urls)
+ok("odkazy: Street View a ZBGIS v bode", any("map_action=pano" in u and "48.100000%2C18.200000" in u for u in urls)
+   and any(u.startswith(k.ZBGIS_MAPA) and "48.100000,18.200000" in u for u in urls), urls)
+ok("odkazy: bez bodu len Hungaricana", all(u.startswith(k.HUNGARICANA) for _, u in k.odkazy("Obec A")))
+
 print(f"\n{sum(vysledky)}/{len(vysledky)} v poriadku")
 sys.exit(0 if all(vysledky) else 1)
