@@ -8,7 +8,7 @@ Projekt založený staršou verziou Claude sám ponúkne aktualizovať (spozná 
 ## Pripravuje sa (vetvy dom-sk-2, jistota a dom-existencia)
 
 **Nové**
-- Stojí dom dodnes? Nový krok v režime domov (`reference/dom-sk.md` §4a): dnešná budova so starým súpisným číslom
+- Stojí dom dodnes? Ďalší krok v režime domov (`reference/dom-sk.md` §4a): dnešná budova so starým súpisným číslom
   (`kataster_sk.py supisne`, len budova a parcela, nikdy vlastníci), staré mapy cez dnešné parcely v rovnakom výreze
   a ortofotomapy (`kataster_sk.py ortofoto`: dnešná ZBGIS na stiahnutie, historická z roku 1949 len odkaz na
   prezeranie). Výsledok – stojí / pravdepodobne / nahradený / zanikol / nevieme – sa zapisuje do poľa `existencia`
