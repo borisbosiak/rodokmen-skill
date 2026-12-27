@@ -17,7 +17,11 @@ vysledky = []
 def nacti(jmeno, slozka=TOOLS):
     spec = importlib.util.spec_from_file_location(jmeno, os.path.join(slozka, jmeno + ".py"))
     m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
+    try:
+        spec.loader.exec_module(m)
+    except (SystemExit, subprocess.CalledProcessError):   # fan_chart.py na konci kreslí plakát v Chromu; když Chrome chybí
+        if jmeno != "fan_chart" or not hasattr(m, "years"):   # nebo nejde spustit, funkce už jsou načtené a test pokračuje
+            raise
     return m
 
 

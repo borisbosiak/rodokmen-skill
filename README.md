@@ -42,7 +42,7 @@ Niektoré postupy sú prevzaté z [sliday/genealogy-research](https://github.com
   vek často preháňali.
 - **Pomocníci a dlhý výskum.** Postup, ako Claude rozdelí čítanie veľa snímok medzi pomocníkov a výsledky sám
   overí, a ako viac relácií naraz pracuje na jednom rodokmeni bez toho, aby si prepisovali prácu.
-- **Šetrnosť k archívom.** Denné limity pre FamilySearch a ďalšie portály, aby účet ani IP adresa neboli
+- **Šetrnosť k archívom.** Pomalé, pevné tempo pre FamilySearch a limity pre ďalšie portály, aby účet ani IP adresa neboli
   zablokované.
 - **Pramene z pôvodného skillu 0.13.** České sčítania 1857 – 1921, židovské matriky (zayt.org), hroby na cintoriny.sk,
   obete 2. svetovej vojny (holocaust.cz a Arolsen Archives až po vašom súhlase s ich podmienkami, Mauthausen)

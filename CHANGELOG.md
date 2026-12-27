@@ -19,6 +19,12 @@ Projekt založený staršou verziou Claude sám ponúkne aktualizovať (spozná 
 **Zmeny**
 - Slovakiana: nástroje čakajú medzi dvoma požiadavkami 10 sekúnd, ako žiada jej robots.txt (predtým 2 s).
 - Ak pôvodné návody dovoľujú viac ako táto verzia, platia prísnejšie pravidlá tejto verzie (blokovanie archívom, istota).
+- FamilySearch: každá otvorená strana sa uloží v plnom rozlíšení, jedna asi za 40 sekúnd, bez denného limitu. Keď
+  sťahovanie prestane bez hlásenia o blokovaní, Claude ho obnoví sám; pri 403, 429 alebo CAPTCHA skončí a opýta sa.
+- Slovakiana: čítať sa dá skriptom aj v prehliadači. Narodenie prečítané na snímke sčítania môže byť doložené.
+
+**Pre vývoj**
+- Všetky testy spustí `python3 -I tests/spust.py`; na GitHube bežia samy pri každej zmene.
 
 **Opravy**
 - Vite 8.3.8 v šablóne webu opravuje kritickú zraniteľnosť. Existujúci projekt po aktualizácii potrebuje `npm install`

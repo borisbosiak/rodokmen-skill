@@ -16,8 +16,10 @@ description: >
 > 3, 4 and 5 (setup, family interview, story, web, publishing) and for the tone with beginners. Upstream's
 > Czech reference files (`matriky.md`, `portaly.md`, `metodika.md`, `data.md`, `web.md`, `pribehy.md`,
 > `scitani.md`, `instalace.md`, `soukromi.md`) are unchanged and linked from here. **Where an upstream file is looser
-> than this file, `reference/certainty.md` or `reference/access-policy.md`, the stricter rule here wins.** What v2
-> adds is listed in `V2.md` at the repository root.
+> than this file, `reference/certainty.md` or `reference/access-policy.md`, the stricter rule here wins.** Two places
+> where upstream is stricter and this fork decided otherwise: a birth stated in a census that you read on the image
+> can be `doc` (`certainty.md` §2, not `scitani.md`), and Slovakiana may be read by script or in the browser
+> (`access-policy.md` §2, not `portaly.md`). What v2 adds is listed in `V2.md` at the repository root.
 >
 > The skill also runs in **Codex** (trial). Where the text says Claude, it applies to Codex too, except that the
 > network guard hook doesn't work there: nothing stops a direct download, so rule 5 rests on you alone.
@@ -36,8 +38,8 @@ description: >
    stronger than its weakest edge. Tools read the status only through `tools/jistota.py`.
 4. **Every search is logged, including failures, with the exact range read.** A negative without a range doesn't
    exist. An index "not found" is not a negative until the pages were read. See `reference/search-validation.md`.
-5. **Be gentle with sources.** All network access goes through the brake (`tools/slusne.py`). FamilySearch has a
-   *daily budget*, not just a rate. On any 401, 403, 429, CAPTCHA or "Pardon Our Interruption", stop every script
+5. **Be gentle with sources.** All network access goes through the brake (`tools/slusne.py`). FamilySearch has
+   its own pace and restart rules (`access-policy.md` §4). On any 401, 403, 429, CAPTCHA or "Pardon Our Interruption", stop every script
    and helper for that host. **Never bypass, never retry automatically, never switch network.** Wait for the
    user's fresh OK. See `reference/access-policy.md`.
 6. **Never send, publish or create accounts.** Letters, e-mails, issues, deploys and sign-ups are drafted only.

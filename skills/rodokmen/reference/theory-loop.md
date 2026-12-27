@@ -86,7 +86,7 @@ The research session applies the decisions and logs "theory decisions (update U)
   4. large batches;
   5. archive.
 - Group theories that read the same film or book, so each image is fetched once.
-- Check the batch against the FamilySearch daily budget before sending (`access-policy.md`).
+- Say how long the batch will take at the FamilySearch pace (~40 s per page, `access-policy.md` §4) before sending.
 
 ## 6. PARKED (usage limits, outside waits)
 

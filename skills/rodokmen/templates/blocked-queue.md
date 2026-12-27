@@ -1,8 +1,8 @@
-# FamilySearch queue (blocked / budgeted)
+# FamilySearch queue
 
-**Don't retry automatically.** Resume only after the user confirms FamilySearch lets them in and gives a fresh OK
-in this session. Pace ≥ 30–60 s per image; stop at the first HTML-as-image (`file`), 403 or bot check.
-Daily budget: ~90 images including samples; index queries count too.
+Pace: one page every ~40 s, one download at a time, every page saved at full resolution. No daily cap.
+An HTML page instead of an image: open that page in the user's Chrome, then restart. After a 403, 429, CAPTCHA or bot
+check: **don't retry**, wait for the user's fresh OK (`access-policy.md` §4).
 
 ## Pending
 | # | Task / theory | Book key (DGS, film) | Images (samples first) | Purpose | Priority |
@@ -14,5 +14,5 @@ Daily budget: ~90 images including samples; index queries count too.
 ## Status log
 - <date>: <blocked / unblocked / OK given>; images fetched today: <n>
 
-## Today's plan (within budget)
+## Today's plan
 1. …
