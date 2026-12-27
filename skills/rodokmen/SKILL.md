@@ -270,9 +270,12 @@ original author: this fork is maintained separately.
 | `reference/kniha.md` | Printed family book: variants, texts, biography rules, translation, page-number mechanics, printing |
 | `reference/upstream-skill.md` | Upstream 0.13.1 SKILL.md (Czech), verbatim: phases, tone, record write-up details, full tool table |
 | `reference/scitani.md` | Upstream: censuses 1857–1921 in the Czech lands, archive by archive (`portafontium.py scitani`) |
-| upstream `matriky.md`, `portaly.md`, `metodika.md`, `data.md`, `web.md`, `pribehy.md`, `instalace.md`, `soukromi.md` | unchanged |
+| upstream `matriky.md`, `portaly.md`, `metodika.md`, `data.md`, `web.md`, `pribehy.md`, `instalace.md`, `soukromi.md` | unchanged, except one Slovak graves entry in `portaly.md` |
 
 **Upstream tools new in 0.13** (all through the brake; details in `portaly.md`): `zayt.py` (Jewish registers and
 *familianti* books), `cintoriny.py` (Slovak graves), `obeti.py`, `arolsen.py`, `mauthausen.py` (victims of WWII; the
 first two need the user's consent, rule 6), `brno_encyklopedie.py`, `portafontium.py scitani`, `ahmp_odkaz.py`,
 `fary.py`, `knihy.py`. All settings: `docs/nastaveni.md` at the repository root.
+
+**More Slovak graves:** `hroby_sk.py` searches virtualnycintorin.sk (cemeteries only; people and stones in the browser),
+cemetery.sk and pohrebiska.sk. What each site covers, how to cite and rate it: `sources-sk-hu.md` §4.1.

@@ -43,11 +43,40 @@ This complements upstream `portaly.md` (Czech archives, Matricula, ANNO, Krameri
 
 | Source | Use |
 |---|---|
-| Grave portals: **cintoriny.sk** (towns; plot details; `tools/cintoriny.py`, rate a database entry `mh`, a stone you read on a photo `fam`; 1 January is often a placeholder), **virtualnycintorin.sk** (wider village coverage), pohrebiska.sk, cemetery.sk, Find a Grave, BillionGraves | 20th-century death years → R1. A shared grave shows family composition. |
+| Grave portals: cintoriny.sk, virtualnycintorin.sk, cemetery.sk, pohrebiska.sk, Find a Grave, BillionGraves → **§4.1** | 20th-century death years → R1. A shared grave shows family composition. |
 | **VHÚ WWI fallen** (vhu.dynamit.sk); **Verlustlisten 1914–19** via Kramerius and ANNO; MNL WWI index | Soldiers with birth village and year. OCR is incomplete, so search name variants. |
 | Military personnel files (Grundbuchblätter) | Archive: VHA Bratislava / Kriegsarchiv Wien |
 | **Ellis Island** (Steve Morse one-step), **Library and Archives Canada**, FS US censuses and WWI draft cards | Emigrant siblings (R16). A draft card can name the mother and home county. |
 | Slovak-American newspapers (via FS full text) | Leads |
+
+### 4.1 Grave portals (checked 12/2026)
+
+Search all four Slovak portals; none of them covers the whole country. An empty result only counts if the portal has data for
+that village, so check that first and log it.
+
+| Portal | Good for | Limits | How |
+|---|---|---|---|
+| **cintoriny.sk** | Towns, some villages; plot, dates, who lies together | 1 January is often a placeholder | `cintoriny.py` |
+| **virtualnycintorin.sk** | Widest village coverage (about 1,300 cemeteries, 1 million people), photos of stones | Whole surname needed; men's and women's forms are separate searches. Many listed cemeteries hold no data. Some photos are too small to read. | `hroby_sk.py virtualny hladat "J Novák" [--rodne]` lists the cemeteries with matches; `virtualny obec "<village>"` says if there is any data. **People, graves and photos: browser only**, robots.txt bars scripts and the brake refuses. |
+| **cemetery.sk** | Mostly Košice and Bratislava, incl. crematoria and burials from about 1900; age and burial date | Not updated since 2018; day or month often unknown; the date is the burial, not the death | `hroby_sk.py cemetery hladat --priezvisko Novák [--miesto …] [--umrtie-od …]`, `cemetery karta <ID>` |
+| **pohrebiska.sk** | About 180 cemeteries, mostly villages in the Košice, Žilina, Prešov and Trenčín regions (few in BB and NR); birth name, birth and death dates | One cemetery at a time | `hroby_sk.py pohrebiska cintoriny [ZA]`, `hladat <no.> <surname> [--rodne]`, `hrob <no.:grave>` |
+| Find a Grave, BillionGraves | Emigrants, above all in the USA | Almost nothing for Slovak villages; relationships there are added by users | Browser, or the FamilySearch index |
+
+**virtualnycintorin.sk in the browser:** open the link the tool printed → the list of people with dates → click the
+person → grave page with everyone in it, plot and photo. Enlarge the photo and read the stone yourself. At least 10 s
+between pages. Take a screenshot of the stone if it is evidence.
+
+**Citing:** portal, village and cemetery, plot or card number, link, date read, and whether you read the *database* or the
+*stone*. Example: "virtualnycintorin.sk, Village A, sector 2, row 5, grave 14, stone read on photo, 3 May 2026". pohrebiska.sk
+has no stable links: give the cemetery and the grave number.
+
+**Rating** (`certainty.md`): a database entry is `mh`; a stone you read on a photo is `fam`. The register or a certificate
+makes it `doc`. A grave alone never proves kinship: a shared grave or surname is a lead for R1. Dates on stones can be
+wrong, and an age gives only an estimated birth year.
+
+**Living people:** a name without a death date may be someone who bought the plot ahead. pohrebiska.sk also shows the
+**tenant** of the grave with a contract number; that is a living person who did not publish it. Never record the tenant
+(the tool never prints it).
 
 ## 5. Books, maps, pictures
 

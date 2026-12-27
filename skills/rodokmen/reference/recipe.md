@@ -52,7 +52,7 @@ only where a theory pointed. Numbers are stable IDs; don't renumber them.
 | R25 | **Godparent network mining** (machine pass) | Parse all transcriptions for sponsor surnames recurring at one couple, reciprocal sponsorship, and sponsors matching unknown maiden-name slots. Output a ranked list with `file:line`. Counts are floors. |
 | R26 | **Rare-surname origin search** | Map the index distribution of an in-married rare surname by county and time. A cluster elsewhere before the first local appearance names the origin parish. Few, gentle queries. |
 | R27 | **Josephinian census 1784–87 and land registers** | Bridge 1769 → 1828. Mostly archive-only. |
-| R28 | **Graves and cemetery lists** | Death years → unlock R1. Shared graves show family composition. Mainly useful for the 20th century. |
+| R28 | **Graves and cemetery lists** | Death years → unlock R1. Shared graves show family composition. Mainly useful for the 20th century. Slovakia: `cintoriny.py` and `hroby_sk.py`, men's, women's and birth names; which portal covers what: `sources-sk-hu.md` §4.1. |
 | R29 | **Dispensation degree as an equation** | Compute the implied degree for each candidate assignment and keep the one that matches the record. A missing dispensation where the tree implies 3rd/4th degree is weak negative evidence. It is stronger if the parish recorded degrees in nearby years. |
 | R30 | **Naming patterns** | Rare first names repeat after grandparents when the godparent doesn't explain the name. The first son or daughter is often named after the parents' parents. |
 | R31 | **Same-day weddings** | Children of one father often married on one day. **Check ages.** |

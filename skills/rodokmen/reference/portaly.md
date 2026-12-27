@@ -533,6 +533,14 @@ Archiv stahování snímků skriptem nechce (robots.txt), čti v prohlížeči a
     slova bez diakritiky (Kováč i Kovács); ženy hledej i podle rodného příjmení.
   - `hrob 68:68002334 [--foto pracovni/hrob.jpg]` – všichni uložení v hrobě; odkaz na kartu dej do `zdroje`.
   - **Datum 1. 1. bývá zástupné** (správa znala jen rok). Data ber jako `mh` a ověř v matrice.
+- **virtualnycintorin.sk, cemetery.sk, pohrebiska.sk** (Slovensko) – `tools/hroby_sk.py`; co který pokrývá, jak citovat a hodnotit:
+  `sources-sk-hu.md` §4.1. Ověřeno 12/2026.
+  - `virtualny hladat "J Novák" [--rodne] [--okres O]` – jen seznam hřbitovů, kde takový zesnulý je. **Lidi, hroby a fotografie
+    skriptům portál zakazuje** (robots.txt: `/zosnuli/`, `/hrob/`, `/obec/`), brzda je nepustí: vypsaný odkaz otevři v prohlížeči,
+    mezi stránkami aspoň 10 s. `virtualny obec <obec>` řekne, jestli portál pro obec vůbec má údaje.
+  - `cemetery hladat --priezvisko Novák [--miesto O] [--umrtie-od R]`, `cemetery karta <ID>` – hlavně Košice a Bratislava; datum pohřbu, ne úmrtí.
+  - `pohrebiska cintoriny [KRAJ]`, `hladat <číslo> <příjmení>`, `hrob <číslo:hrob>` – každý hřbitov zvlášť. Web ukazuje i nájemce
+    hrobu (žijící člověk): do projektu ho nepiš, nástroj ho nevypisuje.
 
 ## Noviny a ročenky – `tools/anno.py`, `tools/anno_snap.py`, `tools/kramerius.py`
 **Kdy se vyplatí:** státní a vrchnostenští úředníci, soudci, učitelé, faráři, důstojníci, vojenští lékaři, notáři,

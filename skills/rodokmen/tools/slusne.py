@@ -27,6 +27,7 @@ Pravidla (pro každý web zvlášť, společně pro všechny procesy i projekty 
   - SOA Třeboň (digi.ceskearchivy.cz) nástroj od 2. 11. 2026 odmítá: skripty nic, jen prohlížeč.
   - SOA Praha (soapraha.cz, eBadatelna) nástroj od 2. 11. 2026 zakazuje (robots.txt): skripty nic, jen prohlížeč.
   - ZA Opava (archives.cz) od 11/2026 skripty nepouští (robots.txt, obrázky 403/404): skripty nic, jen prohlížeč.
+  - virtualnycintorin.sk zakazuje skriptům stránky lidí a hrobů (robots.txt): skriptem jen hledání hřbitovů (hroby_sk.py).
 localhost, vlastní web (Netlify, Cloudflare), GitHub a npm se nebrzdí. V prohlížeči (Playwright, Claude in Chrome) brzda neplatí –
 tam aspoň 10 s mezi stránkami, žádné souběžné dotazy ani smyčky přes celé svazky (SKILL.md, Šetrně k archivům).
 Stav je v ~/.cache/rodokmen_slusne/ (Windows %LOCALAPPDATA%\\rodokmen_slusne), jen malé soubory JSON.
@@ -81,6 +82,11 @@ for _h in ("digi.ahmp.cz", "digi-images.ahmp.cz"):   # AHMP – nový Archivní 
         "automatizace na úvodní stránce). Čti v Claude in Chrome: snímek obrazovky přiblíženého zápisu, celý snímek "
         "z mezipaměti prohlížeče (cache.py z-chromu) – reference/portaly.md, AHMP. Neobcházej to (jiný User-Agent, "
         "nástroj, hlavičky).")
+ZAKAZ["virtualnycintorin.sk"] = (   # robots.txt (27. 12. 2026): Disallow /zosnuli/ /hrob/ /obec/ /pdf/ /zmluvy/ …; hledání povoleno
+    re.compile(r"/(?:hladajz?|robots\.txt)?$"),
+    "virtualnycintorin.sk nepovoluje skriptům stránky lidí a hrobů (robots.txt). Skriptem jen hledání hřbitovů "
+    "(tools/hroby_sk.py virtualny); jména, data a fotografie čti v prohlížeči (reference/portaly.md, Hroby a hřbitovy). "
+    "Neobcházej to (jiná adresa, nástroj, hlavičky).")
 VOLNE = ("localhost", "127.0.0.1", "::1", "0.0.0.0", "netlify.app", "netlify.com", "workers.dev", "cloudflare.com", "github.com",
          "githubusercontent.com", "npmjs.org", "pypi.org", "pythonhosted.org")
 UA = "Mozilla/5.0 (rodokmen)"           # jak se představuje slusne.py curl (stejně jako nástroje)

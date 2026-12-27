@@ -21,7 +21,7 @@ ARG = {"tests/anno/test_ztraty.py": TOOLS, "tests/brzda/test_brzda.py": TOOLS + 
        "tests/mapa/test_sloupce.py": TOOLS, "tests/portafontium/test_amtsbuch.py": TOOLS,
        "tests/portafontium/test_obec.py": TOOLS, "tests/portafontium/test_scitani.py": TOOLS,
        "tests/vyrez/test_kontrast.py": TOOLS, "tests/zayt/test_zayt.py": TOOLS}
-BEZ_ARGUMENTU = {"arolsen", "brno", "cintoriny", "domy", "drobne", "ebadatelna", "ged_import", "gedcom", "jistota",
+BEZ_ARGUMENTU = {"arolsen", "brno", "cintoriny", "domy", "drobne", "ebadatelna", "ged_import", "gedcom", "hroby_sk", "jistota",
                  "kataster_sk", "mauthausen", "mista", "obeti", "roky", "souhlas"}
 PRES_BRZDU = {"tests/brzda/test_brzda.py", "tests/brzda/test_hlidac.py", "tests/brzda/test_mezipamet.py"}
 ADRESA = {"tests/brzda/test_brzda.py": "127.0.0.2", "tests/brzda/test_mezipamet.py": "127.0.0.2",

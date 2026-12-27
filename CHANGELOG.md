@@ -5,6 +5,14 @@ skillu [sarsonj/rodokmen-skill](https://github.com/sarsonj/rodokmen-skill) (po �
 
 Projekt založený staršou verziou Claude sám ponúkne aktualizovať (spozná to podľa súboru `VERZE`).
 
+## Pripravuje sa
+
+**Nové**
+- Ďalšie slovenské hroby: nástroj `hroby_sk.py` hľadá na virtualnycintorin.sk, cemetery.sk a pohrebiska.sk. Na
+  virtualnycintorin.sk nájde len cintoríny, kde taký zosnulý je; mená, dátumy a fotografie náhrobkov si treba otvoriť
+  v prehliadači, lebo skriptom ich portál zakazuje. Nájomcov hrobov (žijúcich ľudí) nástroj nevypisuje.
+- Prehľad, čo ktorý portál s hrobmi pokrýva, ako ho citovať a akú istotu mu dať (`sources-sk-hu.md`, 4.1).
+
 ## 1.3.0 – 27. 12. 2026
 
 Prináša zmeny pôvodného skillu od verzie 0.12.4 po 0.13.1 (45 zmien, vďaka Jindřichovi Šaršonovi a jeho prispievateľom;

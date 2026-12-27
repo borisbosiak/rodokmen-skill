@@ -42,6 +42,8 @@ routine for saving pages at a steady pace, and a **blocked queue**.
 | kramerius.cbvk.cz, kramerius.svkpk.cz | 1 per 10 s | 1 per 10 s | 403 for an hour after about 15 queries in 20 min |
 | images.soalitomerice.cz | — | one image at a time, ≥8 s apart | 429 after a series, then a block of up to 8 h; the brake doesn't pace this, you do |
 | Czech archives | per upstream `slusne.py` LIMITY / ZAKAZ | per upstream | e.g. MZA 10–15 images/day; Opava about 50/day; Třeboň, eBadatelna, AHMP browser only |
+| virtualnycintorin.sk | default (1 query per 2 s), cemetery search only | none by script | robots.txt bars the pages of people and graves (`/zosnuli/`, `/hrob/`, `/obec/`): browser, at least 10 s between pages. The brake refuses them. |
+| cemetery.sk, pohrebiska.sk | default (1 query per 2 s) | – | No bars in robots.txt (12/2026). `hroby_sk.py` |
 
 The brake doesn't see downloads made inside the browser, so for FamilySearch you keep the pace yourself.
 

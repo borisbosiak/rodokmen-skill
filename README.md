@@ -47,6 +47,8 @@ Niektoré postupy sú prevzaté z [sliday/genealogy-research](https://github.com
 - **Pramene z pôvodného skillu 0.13.** České sčítania 1857 – 1921, židovské matriky (zayt.org), hroby na cintoriny.sk,
   obete 2. svetovej vojny (holocaust.cz a Arolsen Archives až po vašom súhlase s ich podmienkami, Mauthausen)
   a spoločný prehľad fár a kníh pre všetky vaše rodokmene.
+- **Slovenské hroby.** Okrem cintoriny.sk hľadá Claude aj na virtualnycintorin.sk (tam nájde cintoríny, náhrobky si
+  otvorí v prehliadači), cemetery.sk a pohrebiska.sk. Nájomcov hrobov, teda žijúcich ľudí, nevypisuje.
 - **Rodinná kniha na tlač.** Z rodokmeňa urobí knihu vo formáte A4 na krúžkovú väzbu: vejár všetkých pokolení,
   rody, mapa, kde predkovia žili, životopisy predkov, príbehy, obrázky a registre. Kniha môže byť po slovensky
   alebo po česky a pre rôznych členov rodiny (od koho sa predkovia počítajú). Návod je v
