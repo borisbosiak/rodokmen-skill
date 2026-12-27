@@ -8,7 +8,7 @@ Claude, vy dodávate znalosť rodiny a rozhodujete.
 
 Táto verzia je **upravená pre slovenské a uhorské matriky** a pridáva **rodinnú knihu na tlač (PDF)**.
 
-**Aktuálna verzia: 1.2.0 (vydaná 20. 12. 2026).** Prehľad zmien je v [CHANGELOG.md](CHANGELOG.md), technický
+**Aktuálna verzia: 1.3.0 (vydaná 27. 12. 2026).** Prehľad zmien je v [CHANGELOG.md](CHANGELOG.md), technický
 popis úprav v [V2.md](V2.md).
 
 ## Pôvod a autorstvo

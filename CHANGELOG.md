@@ -5,32 +5,38 @@ skillu [sarsonj/rodokmen-skill](https://github.com/sarsonj/rodokmen-skill) (po �
 
 Projekt založený staršou verziou Claude sám ponúkne aktualizovať (spozná to podľa súboru `VERZE`).
 
-## Pripravuje sa
+## 1.3.0 – 27. 12. 2026
 
-**Nové** (prevzaté z pôvodného skillu 0.12.4 až 0.13.1, podrobne nižšie pri jeho verziách)
-- Skúšobná podpora Codexu.
-- Spoločný prehľad fár a kníh pre všetky projekty (`fary.py`, `knihy.py`): kam ktorá obec patrila a kde v knihe
-  začína ktorý rok. Mená predkov tam nepatria.
+Prináša zmeny pôvodného skillu od verzie 0.12.4 po 0.13.1 (45 zmien, vďaka Jindřichovi Šaršonovi a jeho prispievateľom;
+podrobne nižšie pri jeho verziách) a dôležitú opravu zabezpečenia webu.
+
+**Dôležité**
+- Vite 8.3.8 v šablóne webu opravuje kritickú zraniteľnosť. Existujúci projekt potrebuje po aktualizácii ešte
+  `npm install` v priečinku `web/`; stačí o to požiadať Clauda.
+
+**Nové**
 - Nové pramene: české sčítania 1857 – 1921, židovské matriky (zayt.org), hroby na cintoriny.sk, obete 2. svetovej vojny
   (holocaust.cz, Arolsen, Mauthausen; prvé dva len po vašom súhlase s podmienkami), encyklopédia Brna.
+- Spoločný prehľad fár a kníh pre všetky projekty: kam ktorá obec patrila a kde v knihe začína ktorý rok. Mená predkov
+  tam nepatria.
 - Kontrola dát nájde prehodených rodičov a osobu zapísanú dvakrát. Export webu prekreslí len zmenené snímky.
+- Skúšobná podpora Codexu.
 - Prehľad nastavení: `docs/nastaveni.md`.
 
-**Zmeny**
-- Slovakiana: nástroje čakajú medzi dvoma požiadavkami 10 sekúnd, ako žiada jej robots.txt (predtým 2 s).
-- Ak pôvodné návody dovoľujú viac ako táto verzia, platia prísnejšie pravidlá tejto verzie (blokovanie archívom, istota).
+**Zmeny pravidiel**
 - FamilySearch: každá otvorená strana sa uloží v plnom rozlíšení, jedna asi za 40 sekúnd, bez denného limitu. Keď
   sťahovanie prestane bez hlásenia o blokovaní, Claude ho obnoví sám; pri 403, 429 alebo CAPTCHA skončí a opýta sa.
-- Slovakiana: čítať sa dá skriptom aj v prehliadači. Narodenie prečítané na snímke sčítania môže byť doložené.
+- Slovakiana: čítať sa dá skriptom aj v prehliadači; skripty čakajú medzi požiadavkami 10 sekúnd, ako žiada web.
+- Narodenie prečítané na snímke sčítania môže byť doložené.
+- Kde pôvodné návody inak dovoľujú viac, platia prísnejšie pravidlá tejto verzie.
+
+**Opravy**
+- Odkazy na snímky v ARON zo starších verzií otvárali iný snímok; Claude ich po aktualizácii projektu opraví.
+- Lehoty: na Slovensku idú knihy narodení, sobášov aj úmrtí do archívu po 100 rokoch (§ 5 zákona 154/1994 Z. z.),
+  v Česku po 100, 75 a 75 rokoch. README a návody predtým uvádzali pri úmrtiach 30 rokov.
 
 **Pre vývoj**
 - Všetky testy spustí `python3 -I tests/spust.py`; na GitHube bežia samy pri každej zmene.
-
-**Opravy**
-- Vite 8.3.8 v šablóne webu opravuje kritickú zraniteľnosť. Existujúci projekt po aktualizácii potrebuje `npm install`
-  v priečinku `web/`.
-- README uvádzalo zlé lehoty: na Slovensku idú knihy narodení, sobášov aj úmrtí do archívu po 100 rokoch (§ 5 zákona
-  154/1994 Z. z.), v Česku po 100, 75 a 75 rokoch.
 
 ## 1.2.0 – 20. 12. 2026
 
