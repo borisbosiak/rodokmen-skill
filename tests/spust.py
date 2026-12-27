@@ -81,9 +81,14 @@ def main():
         print(f"{stav:11} {test}  {s:.0f} s  {radky[-1][:110] if radky else ''}")
     spatne = [v for v in vysl if v[1]]
     for test, kod, out, _ in spatne:
-        print(f"\n===== {test} (kód {kod})\n{out[-6000:]}")
-    print(f"\n{sum(v[1] == 0 for v in vysl)} prošlo, {len(spatne)} neprošlo, {sum(v[1] is None for v in vysl)} přeskočeno "
-          f"z {len(vysl)} souborů")
+        if len(out) > 14000:   # začátek i konec
+            out = out[:5000] + "\n[…]\n" + out[-8000:]
+        print(f"\n===== {test} (kód {kod})\n{out}")
+    souhrn = (f"{sum(v[1] == 0 for v in vysl)} prošlo, {len(spatne)} neprošlo, "
+              f"{sum(v[1] is None for v in vysl)} přeskočeno z {len(vysl)} souborů")
+    print("\n" + souhrn)
+    if os.environ.get("GITHUB_ACTIONS"):   # souhrn je vidět na stránce běhu i bez otevření záznamu
+        print(f"::notice title=Testy::{souhrn}" + "".join(f"; {v[0]}" for v in spatne))
     return 1 if spatne or not vysl else 0
 
 

@@ -1,7 +1,7 @@
 """Regresní sada pro hlídač sítě tools/hlidac_site.py: příkazy, které má zamítnout, a příkazy, které má pustit.
 
 Hlídač se spouští přesně tak, jak ho do .claude/settings.json zapíše `novy_projekt.py --hlidac`: vždy bez shellu
-(command + args – tvar pro Windows od 0.6.1) a mimo Windows i shellovým příkazem přes bash (a PowerShell, je-li).
+(command + args – tvar pro Windows od 0.6.1) a mimo Windows i shellovým příkazem přes bash.
 U zamítnutí kontroluje i to, že odpověď je platné UTF-8 (Claude Code ji tak čte). Hlídač nic nestahuje.
 Z kořene repozitáře (přes obal, test obsahuje příkazy s curl):
   python3 -I skills/rodokmen/tools/slusne.py tests/brzda/test_hlidac.py skills/rodokmen
@@ -26,8 +26,8 @@ elif os.name == "nt" and os.path.isfile(r"C:\Program Files\Git\usr\bin\bash.exe"
     SHELLY["Git Bash"] = [r"C:\Program Files\Git\usr\bin\bash.exe", "-c", PRIKAZ]
 elif shutil.which("bash"):
     SHELLY["bash"] = [shutil.which("bash"), "-c", PRIKAZ]
-if shutil.which("pwsh") and "args" not in HOOK:
-    SHELLY["PowerShell"] = [shutil.which("pwsh"), "-NoProfile", "-Command", PRIKAZ]
+# PowerShell se nezkouší: na Windows se hook zapisuje bez shellu (args) a jinde ho Claude Code přes pwsh nespouští;
+# shellový tvar příkazu v něm nejde spustit (chybí &), test by tak padal na každém Linuxu, kde je pwsh nainstalovaný.
 
 POM = tempfile.mkdtemp(prefix="test_hlidac_")
 DAVKA = os.path.join(POM, "davka.py").replace("\\", "/")          # spouští nástroj s import slusne → pustit
