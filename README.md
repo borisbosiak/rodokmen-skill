@@ -8,15 +8,15 @@ Claude, vy dodávate znalosť rodiny a rozhodujete.
 
 Táto verzia je **upravená pre slovenské a uhorské matriky** a pridáva **rodinnú knihu na tlač (PDF)**.
 
-**Aktuálna verzia: 1.0.0 (vydaná 16. 12. 2026).** Prehľad zmien je v [CHANGELOG.md](CHANGELOG.md), technický
+**Aktuálna verzia: 1.2.0 (vydaná 20. 12. 2026).** Prehľad zmien je v [CHANGELOG.md](CHANGELOG.md), technický
 popis úprav v [V2.md](V2.md).
 
 ## Pôvod a autorstvo
 
 Skill vychádza zo skillu [**rodokmen-skill**](https://github.com/sarsonj/rodokmen-skill) od Jindřicha Šaršona,
 ktorý vznikol pre české matriky a rodinný web. Celý základ – postup práce, nástroje pre české archívy, výrezy
-zápisov, kontrola dát, rodinný web s vejárom predkov a mapou – je jeho práca. Táto verzia stojí na jeho verzii
-0.12.3 a ďalej sa vyvíja samostatne, **nie je to oficiálna verzia pôvodného autora**. Chyby a otázky k tejto
+zápisov, kontrola dát, rodinný web s vejárom predkov a mapou – je jeho práca. Táto verzia vznikla na jeho verzii
+0.12.3, obsahuje jeho zmeny až po verziu 0.13.1 a vyvíja sa samostatne, **nie je to oficiálna verzia pôvodného autora**. Chyby a otázky k tejto
 verzii preto patria [sem](https://github.com/borisbosiak/rodokmen-skill/issues), nie pôvodnému autorovi.
 
 Niektoré postupy sú prevzaté z [sliday/genealogy-research](https://github.com/sliday/genealogy-research)
@@ -44,6 +44,9 @@ Niektoré postupy sú prevzaté z [sliday/genealogy-research](https://github.com
   overí, a ako viac relácií naraz pracuje na jednom rodokmeni bez toho, aby si prepisovali prácu.
 - **Šetrnosť k archívom.** Denné limity pre FamilySearch a ďalšie portály, aby účet ani IP adresa neboli
   zablokované.
+- **Pramene z pôvodného skillu 0.13.** České sčítania 1857 – 1921, židovské matriky (zayt.org), hroby na cintoriny.sk,
+  obete 2. svetovej vojny (holocaust.cz a Arolsen Archives až po vašom súhlase s ich podmienkami, Mauthausen)
+  a spoločný prehľad fár a kníh pre všetky vaše rodokmene.
 - **Rodinná kniha na tlač.** Z rodokmeňa urobí knihu vo formáte A4 na krúžkovú väzbu: vejár všetkých pokolení,
   rody, mapa, kde predkovia žili, životopisy predkov, príbehy, obrázky a registre. Kniha môže byť po slovensky
   alebo po česky a pre rôznych členov rodiny (od koho sa predkovia počítajú). Návod je v
@@ -75,6 +78,7 @@ proti zablokovaniu archívom. **Web a hlásenia nástrojov sú zatiaľ po česky
 ## Čo budete potrebovať
 - **Claude Code** (aplikácia pre Mac/Windows alebo príkazový riadok) a platené predplatné Claude. Rodokmeň je
   dlhá práca a spotrebuje dosť kreditov; na celý rodokmeň počítajte aspoň s najnižším tarifom **Max**.
+  Skúšobne funguje aj **Codex** s vlastným predplatným; strážca siete v ňom nefunguje.
 - **Počítač s macOS alebo Windows.**
 - Programy **Python 3, Node.js, ImageMagick a git**. Claude skontroluje, čo chýba, a pomôže s inštaláciou.
 - **Prehliadač pre Clauda** (doplnok Playwright) na portály, ktoré sťahovanie nástrojom nepúšťajú:
@@ -103,6 +107,13 @@ claude plugin marketplace update rodokmen-skill
 claude plugin update rodokmen@rodokmen-skill
 ```
 
+### Codex (skúšobne)
+```
+codex plugin marketplace add borisbosiak/rodokmen-skill
+codex plugin add rodokmen@rodokmen-skill
+```
+Codex štandardne blokuje internet, preto sa vás pri zakladaní projektu opýta, či ho má pre priečinok rodokmeňa povoliť.
+
 ### Ručne
 Stiahnite repozitár (**Code → Download ZIP**) a skopírujte priečinok `skills/rodokmen` do `~/.claude/skills/`.
 Výsledok: `~/.claude/skills/rodokmen/SKILL.md`. Potom Claude Code reštartujte.
@@ -128,8 +139,8 @@ Výsledok: `~/.claude/skills/rodokmen/SKILL.md`. Potom Claude Code reštartujte.
 | 5. Kniha | vyberiete, pre koho a v akom jazyku | pripraví texty, vy ich schválite, urobí PDF na tlač |
 | Kedykoľvek: dom | poviete adresu domu | nájde parcelu a staré mapy, pripraví žiadosti na kataster a do archívov |
 
-Matriky sú verejne prístupné len do určitého dátumu: narodenia staršie ako 100 rokov, sobáše 75 a úmrtia 30 rokov.
-O mladšie údaje sa žiada na matričnom úrade. Claude vám povie, kedy je to potrebné.
+Matriky idú do archívu až po určitom čase od posledného zápisu v knihe: na Slovensku po 100 rokoch (narodenia, sobáše
+aj úmrtia), v Česku narodenia po 100, sobáše a úmrtia po 75 rokoch. O mladšie údaje sa žiada na matričnom úrade. Claude vám povie, kedy je to potrebné.
 
 ## Čo je v repozitári
 ```
@@ -144,8 +155,8 @@ skills/rodokmen/
 
 ## Súkromie
 Projekt obsahuje osobné údaje vašej rodiny a zostáva na vašom počítači. Web je chránený rodinnou otázkou a nie
-je indexovaný vyhľadávačmi; je to ľahká ochrana proti náhodným návštevníkom, nie trezor. O žijúcich ľuďoch píše
-Claude len meno a rok narodenia. **Rodinná kniha obsahuje žijúcich príbuzných – PDF nikde nezverejňujte**, len
+je indexovaný vyhľadávačmi; je to ľahká ochrana proti náhodným návštevníkom, nie trezor. Čo smie byť na webe
+o žijúcich ľuďoch (len meno a rok narodenia, alebo všetky údaje), rozhodujete vy; Claude sa opýta na začiatku. **Rodinná kniha obsahuje žijúcich príbuzných – PDF nikde nezverejňujte**, len
 vytlačte alebo pošlite rodine. Ak chcete projekt zálohovať na GitHub, použite **súkromný** repozitár.
 
 ## Spätná väzba
@@ -159,7 +170,9 @@ o vašej rodine. Nič sa neposiela samo.
 Skill je obyčajný text (návod pre Clauda) a niekoľko skriptov v Pythone; všetko si môžete pred inštaláciou
 pozrieť tu v repozitári. Plugin nemá automaticky spúšťaný kód okrem voliteľného strážcu siete, na ktorého sa
 Claude opýta pri zakladaní projektu. Skripty zapisujú do priečinka projektu a do vlastnej vyrovnávacej pamäte
-a pristupujú len k archívnym portálom, mapovým službám a pri zverejnení webu k hostingu, ktorý si vyberiete.
+(prehľad fár a kníh a vaše súhlasy s podmienkami portálov sú v `~/.rodokmen_sdilene`; ten nemažte)
+a pristupujú len k archívnym portálom, databázam hrobov a obetí, mapovým službám a pri zverejnení webu k hostingu, ktorý
+si vyberiete. Čo sa dá nastaviť, je v [docs/nastaveni.md](docs/nastaveni.md).
 Podrobnosti sú v pôvodnom [README sarsonj/rodokmen-skill](https://github.com/sarsonj/rodokmen-skill#bezpečnost).
 
 ## Licencia

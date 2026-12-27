@@ -11,12 +11,16 @@ description: >
 
 # rodokmen v2
 
-> Fork of upstream rodokmen 0.12.3 (MIT, © Jindřich Šaršon) with a research-method layer on top. Upstream's
+> Fork of upstream rodokmen, merged up to 0.13.1 (MIT, © Jindřich Šaršon) with a research-method layer on top. Upstream's
 > Czech beginner guide is kept verbatim in `reference/upstream-skill.md`: use it for the details of phases 0, 1,
 > 3, 4 and 5 (setup, family interview, story, web, publishing) and for the tone with beginners. Upstream's
 > Czech reference files (`matriky.md`, `portaly.md`, `metodika.md`, `data.md`, `web.md`, `pribehy.md`,
-> `instalace.md`, `soukromi.md`) are unchanged and linked from here. What v2 adds is listed in `V2.md` at the
-> repository root.
+> `scitani.md`, `instalace.md`, `soukromi.md`) are unchanged and linked from here. **Where an upstream file is looser
+> than this file, `reference/certainty.md` or `reference/access-policy.md`, the stricter rule here wins.** What v2
+> adds is listed in `V2.md` at the repository root.
+>
+> The skill also runs in **Codex** (trial). Where the text says Claude, it applies to Codex too, except that the
+> network guard hook doesn't work there: nothing stops a direct download, so rule 5 rests on you alone.
 
 ## 0. Ground rules (always)
 
@@ -37,7 +41,8 @@ description: >
    and helper for that host. **Never bypass, never retry automatically, never switch network.** Wait for the
    user's fresh OK. See `reference/access-policy.md`.
 6. **Never send, publish or create accounts.** Letters, e-mails, issues, deploys and sign-ups are drafted only.
-   The user sends or approves them in the same session.
+   The user sends or approves them in the same session. The same goes for **portal terms** (holocaust.cz, Arolsen):
+   show the user the full text printed by `<tool> souhlas`, and run `souhlas ano` only after their explicit yes.
 7. **Living people: the project decides.** At setup, ask the user what living relatives may show, and store the
    answer as `"zijici"` in `data/web.json`: `"jmeno"` (name and birth year only, the upstream default) or `"udaje"`
    (all their data). Data, website and book follow it (the book's own `zijici` can differ per variant);
@@ -57,7 +62,9 @@ description: >
 
 1. Read `data/STAV.md`. Its **Now** block holds at most 15 lines: current round, open batches, blockers, PARKED
    state. Then read the last ~40 rows of `data/research_log.md`.
-2. Run `python3 -I tools/verze.py` (update check) and `python3 -I tools/slusne.py stav` (active blocks).
+2. Run `python3 -I tools/verze.py` (update check) and `python3 -I tools/slusne.py stav` (active blocks). After a
+   project update, run `python3 -I tools/aron_img.py odkazy`: ARON links from older versions open the wrong image, and
+   `… odkazy --opravit` fixes them.
 3. If `data/teorie.md` has a `# PARKED` section, resume from its ordered list and use **fewer helpers** than
    before.
 4. If several sessions share the project, read `data/SESSIONS.md` (who owns which files and number ranges). Write
@@ -67,8 +74,8 @@ description: >
 
 | Phase | What | Where |
 |---|---|---|
-| 0 | Setup: Python, Node, ImageMagick, git; `novy_projekt.py` | `upstream-skill.md`, `instalace.md` |
-| 1 | Family interview, documents, GEDCOM import (`fam`, `mh`) | `upstream-skill.md`, `reference/archive-requests.md` §5 |
+| 0 | Setup: Python, Node, ImageMagick, git; `novy_projekt.py` (Codex: add `--codex` only with the user's OK, it opens the network for that project) | `upstream-skill.md`, `instalace.md` |
+| 1 | Family interview, documents (originals into `dokumenty/originaly/`, which git skips; convert old `.doc` files locally, never online), GEDCOM import (`fam`, `mh`) | `upstream-skill.md`, `reference/archive-requests.md` §5 |
 | 2 | **Registers: the research engine** (below) | this file §3 |
 | 3 | Fun facts and story | `pribehy.md` |
 | 4 | Local web (`npm run nahled`), rebuilt **every round** | `web.md` |
@@ -92,9 +99,19 @@ Phase 2 is a loop of **rounds**. Each round does the following:
    - death first (R1);
    - then the age window, reading every candidate (R2, with the age-inflation rule);
    - then marriage (R3/R4), siblings (R5), godparents (R6), …
+   - **Czech lands: first find where the village was registered in that year**, then the book:
+     `tools/fary.py hledej <village>`; if it isn't there, search the archive catalogue by *village* through every
+     results page and save the finding with `fary.py zapis`. If a record isn't found twice, go back to this question
+     instead of browsing another round.
+   - Before opening a book, `tools/knihy.py ukaz <key>` shows its index, the image where each year starts and the
+     folio conversion. Add what you learn with `knihy.py zapis` (`data.md`). Both overviews are shared by all
+     projects in `~/.rodokmen_sdilene`, so **no ancestors' names in them**.
+   - Births after about 1910 and whole households: censuses 1857–1921 (`scitani.md`).
    - For portals, use `portaly.md` (Czech) or `reference/sources-sk-hu.md` (Slovakia, Hungary, FamilySearch).
 4. **Verify on the image**, using the reading protocol in `reference/evidence.md` §3. Helper readings need
-   `overit.py`.
+   `overit.py`. Read from crops of a **full-resolution** image, not a shrunken page. Always check the first letter of
+   a surname (`matriky.md` → Čtení písma). Go through disputed readings yourself first, from images already on disk
+   and with a stronger model if you have one (`matriky.md` → Sporná čtení); only what is left goes to the user.
 5. **Write up** with upstream's mandatory 6 steps (`data.md`):
    - volume;
    - record;
@@ -102,6 +119,8 @@ Phase 2 is a loop of **rounds**. Each round does the following:
    - highlight box;
    - transcription and translation;
    - person.
+
+   After renumbering ancestors, fix references to their numbers too (`data.md` → Odkazy na osoby).
 
    v2 adds two things: a **source line per fact** (`data/zdroje_faktov.json`) and a **link rating** for each new
    parent edge.
@@ -154,6 +173,8 @@ Use helpers to read many images or to mine transcriptions:
 Rules:
 - Helpers never touch `data/` and never use the browser or FamilySearch.
 - Use one helper per archive at most.
+- Give the helper the book card (`knihy.py ukaz <key>`) and ask back what to add to it. Catalogue searches are read
+  to the last results page.
 - The main session verifies every hit before rating it.
 
 See `reference/helpers.md`.
@@ -245,5 +266,11 @@ original author: this fork is maintained separately.
 | `reference/archive-requests.md` | Retention rules, payoff ranking, request hygiene, interviews, house-history letters (§6) |
 | `reference/dom-sk.md` | House history in Slovakia: parcel-anchored owner chain, house-number pitfalls, maps, `kataster_sk.py`, house pages (`data/domy.py`, `domy.py`) |
 | `reference/kniha.md` | Printed family book: variants, texts, biography rules, translation, page-number mechanics, printing |
-| `reference/upstream-skill.md` | Upstream 0.12.3 SKILL.md (Czech), verbatim: phases, tone, record write-up details |
+| `reference/upstream-skill.md` | Upstream 0.13.1 SKILL.md (Czech), verbatim: phases, tone, record write-up details, full tool table |
+| `reference/scitani.md` | Upstream: censuses 1857–1921 in the Czech lands, archive by archive (`portafontium.py scitani`) |
 | upstream `matriky.md`, `portaly.md`, `metodika.md`, `data.md`, `web.md`, `pribehy.md`, `instalace.md`, `soukromi.md` | unchanged |
+
+**Upstream tools new in 0.13** (all through the brake; details in `portaly.md`): `zayt.py` (Jewish registers and
+*familianti* books), `cintoriny.py` (Slovak graves), `obeti.py`, `arolsen.py`, `mauthausen.py` (victims of WWII; the
+first two need the user's consent, rule 6), `brno_encyklopedie.py`, `portafontium.py scitani`, `ahmp_odkaz.py`,
+`fary.py`, `knihy.py`. All settings: `docs/nastaveni.md` at the repository root.
